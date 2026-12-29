@@ -1,0 +1,20 @@
+[build-system]
+requires = ["hatchling","editables"]
+build-backend = "hatchling.build"
+
+[project]
+name = "g1-soccer"
+version = "1.0.0"
+description = "Interactive Unitree G1 soccer simulation with walking, dribbling, shooting and motion tracking"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "mjlab==1.6.0", "supermimic==0.1.0", "torch>=2.14", "numpy",
+  "pyyaml", "glfw", "scipy", "imageio", "imageio-ffmpeg", "PyOpenGL"
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/g1_soccer"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["simulation: requires the pre-trained asset pack"]

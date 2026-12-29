@@ -1,0 +1,13 @@
+{
+  "name": "g1-train-v1.zip",
+  "files": {
+    "data/processed/dribble/direction_init.pt": "5a8a605a7fe485864a4989512f7c1e88f85e7fa7e0adc087269ea54651a43eb1",
+    "data/raw/dribbleamp/g1_walk.pkl": "ffaf84e89de6b7388c98195b459accde666b1ca1edc43a5dd697964be9dfc7e2",
+    "data/raw/dribbleamp/g1_run.pkl": "e2aee442945c7baacb504c244afac9d0527408fb7a5bc62afeadd6898a282724",
+    "data/processed/dribble/expert_novice_amp50_v1/manifest.json": "67913bda97710b5167a7b4cf3041a924a4eeff2beb8f68af87c07c3bf2050ca2",
+    "data/processed/dribble/expert_novice_amp50_v1/train_windows.npz": "dc1518ad8daf5c78ff9f949fa6de041d121acb0baa943be327816a8844c34ddc",
+    "data/processed/shoot/ensd_direct_shot_amp50_v1/manifest.json": "49d2539cafda66b01043103b9b606dd20bc57e1ca4b691d29b361384c1757a4c",
+    "data/processed/shoot/ensd_direct_shot_amp50_v1/amp_pairs.npz": "fdc4c4c99bb23fb2285067bb2b65f552130bf3d3d9b51d74984ff0bed2f33de2"
+  },
+  "sha256": "82aa87ef65f4a2606921db50babed04b25e8761c5d445602b0a379a029e92aa7"
+}

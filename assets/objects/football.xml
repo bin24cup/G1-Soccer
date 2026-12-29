@@ -1,0 +1,8 @@
+<mujoco model="football">
+  <worldbody>
+    <body name="ball" pos="1 0 .115">
+      <freejoint name="ball_freejoint" />
+      <geom name="ball_collision" type="sphere" size=".11" mass=".43" contype="1" conaffinity="1" condim="3" friction=".65 .01 .0001" rgba=".95 .45 .05 1" />
+    </body>
+  </worldbody>
+</mujoco>

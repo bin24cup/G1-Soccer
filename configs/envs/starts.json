@@ -1,0 +1,7 @@
+{
+  "soccer": {"robot": [-9.16, -0.30], "ball": [-7.54, -0.38]},
+  "walk": {"poles": [], "robot": [-3.0, 0.0], "ball": [6.0, -4.0]},
+  "dribble": {"poles": [], "robot": [-3.0, 0.0], "ball": [-2.46, 0.0]},
+  "shoot": {},
+  "motion": {"poles": [], "robot": [-3.0, 0.0], "ball": [6.0, -4.0]}
+}

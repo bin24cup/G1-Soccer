@@ -1,0 +1,39 @@
+{
+  "schema": "g1-sprint-v1",
+  "state": "approved",
+  "base_bundle": "weights/manifest.yaml",
+  "base_iteration": 750,
+  "base_sha256": "5aecbb0cd94d70b0468e1de4246697715cb496cac9eebca0b4b952a70690896b",
+  "frozen_actor_input": 252,
+  "proposed_extra_signal": "sprint_fraction",
+  "proposed_sprint_actor_input": 253,
+  "output": 29,
+  "dt_s": 0.02,
+  "rise_s": 0.4,
+  "release_s": 0.24,
+  "full_speed_turn_deg": 15.0,
+  "normal_speed_turn_deg": 60.0,
+  "speed_curriculum_mps": [
+    0.85,
+    1.05,
+    1.2
+  ],
+  "normal_speed_mps": 0.6,
+  "normal_reach_m": 0.38,
+  "sprint_reach_m": 0.5,
+  "episodes": {
+    "straight_with_shift": 0.3,
+    "short_bursts": 0.2,
+    "small_changes": 0.2,
+    "sharp_turn_or_reverse": 0.15,
+    "brake_stop_restart": 0.15
+  },
+  "advance": {
+    "window": 10,
+    "min_full_samples": 262144,
+    "speed_fraction": 0.9,
+    "near_m": 0.6,
+    "min_near_fraction": 0.9,
+    "max_failures_per_env_round": 0.001
+  }
+}

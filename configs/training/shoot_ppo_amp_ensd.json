@@ -1,0 +1,47 @@
+{
+  "contact_curriculum": true,
+  "algorithm": "PPO + least-squares AMP",
+  "seed": 20261125,
+  "num_envs": 8192,
+  "rollout_steps": 32,
+  "max_iterations": 20000,
+  "total_sample_budget": 5242880000,
+  "ppo_epochs": 4,
+  "actor_hidden": [768, 384, 192],
+  "critic_hidden": [768, 384, 192],
+  "amp_updates_per_round": 4,
+  "effective_minibatch": 32768,
+  "compute_microbatch": 32768,
+  "learning_rate": 0.0001,
+  "max_learning_rate": 0.0003,
+  "amp_learning_rate": 0.0001,
+  "amp_style_weight": 0.30,
+  "reference_pairs": "data/processed/shoot/ensd_direct_shot_amp50_v1/amp_pairs.npz",
+  "initial_exploration_rad": 0.18,
+  "validation_interval": 250,
+  "save_interval": 100,
+  "milestone_interval": 1000,
+  "validation_cases": 128,
+  "final_test_cases": 384,
+  "shot_form": {
+    "support_force_n": 20,
+    "min_pelvis_m": 0.60,
+    "follow_distance_m": 0.035,
+    "follow_seconds": 0.42,
+    "stable_seconds": 0.5,
+    "stable_linear_m_s": 0.20,
+    "stable_angular_rad_s": 0.50
+  },
+  "stage0": {
+    "ball_forward_m": [0.27, 0.42],
+    "ball_lateral_m": [-0.16, 0.16],
+    "goal_yaw_deg": [-5, 5],
+    "goal_distance_m": [3, 5]
+  },
+  "stage1": {
+    "ball_forward_m": [0.36, 0.68],
+    "ball_lateral_m": [-0.25, 0.25],
+    "goal_yaw_deg": [-25, 25],
+    "goal_distance_m": [3, 10]
+  }
+}

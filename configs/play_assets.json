@@ -1,0 +1,14 @@
+{
+  "name": "g1-play-v1.zip",
+  "files": {
+    "weights/walk/walk.pt": "c015396c9c1340d41d35e0296b8140b14777ffd3931eea760d18521be3d50670",
+    "weights/dribble/base.pt": "50f7a109838b45a545e763cb25717d0e34ad921c9f10e5164847388f6a2022ea",
+    "weights/motion/motion.pt": "2d123d85f44a19430e4055543acf8342c17b9b56adb1d6f22fa6eff5b8ef5cdd",
+    "weights/motion/velocity_contract.pt": "90acd988f5fd067fdc3416f8e262539930c2296f8a60f571c1c51b825a396e18",
+    "data/processed/motion/backflip.npz": "651a003318954953be726f78e64c33f50a05c74a5c38e167d9dbbe9cb69d3246",
+    "weights/dribble/dribble.pt": "5aecbb0cd94d70b0468e1de4246697715cb496cac9eebca0b4b952a70690896b",
+    "weights/shoot/shoot.pt": "4dadcb46b4b5748a024105c4d56a8160fa07b452f4bad774862d2eccb3410b46",
+    "weights/dribble/sprint.pt": "308cb77758875cf938d91ca14233945bb9da333aa4e9b97415aec8202ccd10f9"
+  },
+  "sha256": "a3f4fce04c4f482f6ab5b932baf8e20293d41f29db25e80f6b7d41eb2eec0f1d"
+}

@@ -1,0 +1,56 @@
+{
+  "schema": 1,
+  "name": "soccer-v1",
+  "control_dt": 0.02,
+  "assets": {
+    "walk": {
+      "path": "weights/walk/walk.pt",
+      "sha256": "c015396c9c1340d41d35e0296b8140b14777ffd3931eea760d18521be3d50670",
+      "iteration": 1300
+    },
+    "dribble": {
+      "path": "weights/dribble/base.pt",
+      "sha256": "50f7a109838b45a545e763cb25717d0e34ad921c9f10e5164847388f6a2022ea"
+    },
+    "motion": {
+      "path": "weights/motion/motion.pt",
+      "sha256": "2d123d85f44a19430e4055543acf8342c17b9b56adb1d6f22fa6eff5b8ef5cdd",
+      "iteration": 36600
+    },
+    "velocity_contract": {
+      "path": "weights/motion/velocity_contract.pt",
+      "sha256": "90acd988f5fd067fdc3416f8e262539930c2296f8a60f571c1c51b825a396e18"
+    },
+    "celebration_clip": {
+      "path": "data/processed/motion/backflip.npz",
+      "sha256": "651a003318954953be726f78e64c33f50a05c74a5c38e167d9dbbe9cb69d3246"
+    },
+    "interactive_dribble": {
+      "path": "weights/dribble/dribble.pt",
+      "sha256": "5aecbb0cd94d70b0468e1de4246697715cb496cac9eebca0b4b952a70690896b",
+      "iteration": 750
+    },
+    "interactive_shot": {
+      "path": "weights/shoot/shoot.pt",
+      "sha256": "4dadcb46b4b5748a024105c4d56a8160fa07b452f4bad774862d2eccb3410b46",
+      "iteration": 500
+    },
+    "interactive_shot_config": {
+      "path": "configs/training/shoot_ppo_amp_ensd.json",
+      "sha256": "dbf7a093d2cf857cabe98f581f904cc12ff612efdc2f2d1cfff0be8c67867881"
+    },
+    "course_layout": {
+      "path": "configs/playback/compact_10_course.json",
+      "sha256": "6870e3c32d3032d590aa27a365fcd665bdde88ab3e6a3e51be48e2e8a0a5bf24"
+    },
+    "shot_layout": {
+      "path": "configs/playback/compact_10_shot.json",
+      "sha256": "52020c61afecf3f984416e0e77bf62da0031bc2bd1a0eaae9b12b3e6446e9153"
+    },
+    "sprint_actor": {
+      "path": "weights/dribble/sprint.pt",
+      "sha256": "308cb77758875cf938d91ca14233945bb9da333aa4e9b97415aec8202ccd10f9",
+      "iteration": 3750
+    }
+  }
+}
