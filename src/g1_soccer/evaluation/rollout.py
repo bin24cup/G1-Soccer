@@ -109,6 +109,7 @@ class Attack:
                 self.result = c.last_result
             if (
                 task == "soccer"
+                and c.flip is not None
                 and "goal and" in (self.result or "")
                 and t >= self.recovered + 32
             ):

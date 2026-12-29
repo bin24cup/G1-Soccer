@@ -17,7 +17,7 @@ def check(task):
             path = ROOT / rel
             if not path.is_file():
                 hint = (
-                    "Run python scripts/download_assets.py --training."
+                    "Prepare external eNSD features locally. See docs/datasets.md."
                     if "amp50_v1/" in rel else
                     "Requires separately authorized dribble files. See docs/assets.md."
                 )

@@ -22,18 +22,18 @@ def read(name):
 
 def test_bundle_paths():
     bundle = read("weights/manifest.yaml")
-    pack = read("configs/play_assets.json")
+    pack = read("configs/release.json")["play"]
     assets = bundle["assets"]
     assert {
         a["path"]: a["sha256"]
         for a in assets.values()
-        if not a["path"].startswith("configs/")
-    } == pack["files"]
+        if a["path"].startswith("weights/")
+    } == {k: v for k, v in pack["files"].items() if k.startswith("weights/")}
     for asset in assets.values():
         if asset["path"].startswith("configs/"):
             assert packs.digest(ROOT / asset["path"]) == asset["sha256"]
     sprint = read("configs/policies/sprint.json")
-    assert sprint["base_sha256"] == assets["interactive_dribble"]["sha256"]
+    assert sprint["base_sha256"] == assets["interactive_dribble"]["source_sha256"]
     assert sprint["dt_s"] == bundle["control_dt"] == 0.02
     train = read("configs/train_assets.json")["files"]
     cfg = read("configs/training/dribble.json")
@@ -79,22 +79,19 @@ def test_unlisted_zip_entry(tmp_path):
 def test_release_allowlist():
     release = read("configs/release.json")
     license_file = "licenses/eNSD-LICENSE.txt"
-    play = {"weights/walk/walk.pt", "weights/shoot/shoot.pt"}
-    train = {
-        "data/processed/dribble/expert_novice_amp50_v1/manifest.json",
-        "data/processed/dribble/expert_novice_amp50_v1/train_windows.npz",
-        "data/processed/shoot/ensd_direct_shot_amp50_v1/manifest.json",
-        "data/processed/shoot/ensd_direct_shot_amp50_v1/amp_pairs.npz",
+    assert set(release) == {"play"}
+    info = release["play"]
+    assert info["name"] == f"g1-soccer-policies-{packs.TAG}.zip"
+    assert set(info["files"]) == {
+        "weights/walk/walk.pt",
+        "weights/dribble/actor.pt",
+        "weights/dribble/sprint.pt",
+        "weights/shoot/shoot.pt",
+        "weights/motion/motion.pt",
+        "weights/motion/velocity_contract.pt",
+        license_file,
     }
-    assert set(release) == {"play", "train"}
-    for name, expected in [("play", play), ("train", train)]:
-        info = release[name]
-        assert info["name"].endswith(f"-{packs.TAG}.zip")
-        old = read(f"configs/{name}_assets.json")["files"]
-        assert info["files"] == {
-            **{key: old[key] for key in expected},
-            license_file: packs.digest(ROOT / license_file),
-        }
+    assert info["files"][license_file] == packs.digest(ROOT / license_file)
 
 
 def test_github_download_and_offline_recheck(tmp_path, monkeypatch):
@@ -103,13 +100,13 @@ def test_github_download_and_offline_recheck(tmp_path, monkeypatch):
     archive = tmp_path / "fixture.zip"
     with zipfile.ZipFile(archive, "w") as z:
         z.writestr(path, content)
-    name = "g1-play-v1.0.0.zip"
+    name = "g1-soccer-policies-v1.1.0.zip"
     manifest = dict(name=name, files={path: hashlib.sha256(content).hexdigest()},
                     sha256=packs.digest(archive))
     calls = []
 
     def run(args, **kwargs):
-        assert args[:8] == ["gh", "release", "download", "v1.0.0", "--repo",
+        assert args[:8] == ["gh", "release", "download", "v1.1.0", "--repo",
                              "bin24cup/G1-Soccer", "--pattern", name]
         assert args[8] == "--dir"
         calls.append(args)

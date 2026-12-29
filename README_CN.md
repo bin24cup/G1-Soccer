@@ -12,45 +12,65 @@ Training data includes [Motion Data by Bones Studio](https://bones.studio/). Use
 
 ## 启动
 
-**[v1.0.0](https://github.com/bin24cup/G1-Soccer/releases/tag/v1.0.0) 可直接试玩行走和射门，无需重新训练。** 带球、Shift 加速和后空翻需要另行授权的文件。详见[发布清单与许可](docs/assets.md)。
+**[v1.1.0 私有版](https://github.com/bin24cup/G1-Soccer/releases/tag/v1.1.0) 集中提供四项策略权重，不附数据集。** 安装后可以直接行走、带球、加速和射门。视频中的后空翻还需在本地准备一条参考动作。缺少这条动作时，其他功能照常运行。
 
-使用 Linux x86-64、Python 3.12、Git、[GitHub CLI](https://cli.github.com/) 和 [uv](https://docs.astral.sh/uv/)。交互界面需要图形桌面。私有仓库只对有读取权限的账号开放。已登录 GitHub CLI 可以跳过第一行，已有对应版本源码可从项目根目录执行第四行起的命令。
+需要 Linux x86-64、Python 3.12、Git、[GitHub CLI](https://cli.github.com/)、[uv](https://docs.astral.sh/uv/) 和图形桌面。已登录 GitHub CLI 可跳过第一行。已有对应源码可从项目根目录执行安装脚本。
 
 ```bash
 gh auth login
-gh repo clone bin24cup/G1-Soccer -- --branch v1.0.0 --depth 1
+gh repo clone bin24cup/G1-Soccer -- --branch v1.1.0 --depth 1
 cd G1-Soccer
 bash scripts/setup.sh
 source .venv/bin/activate
 python scripts/download_assets.py
-python scripts/play.py --task shoot
+python scripts/play.py --task soccer
 ```
 
-按空格开始，按 **E** 让 G1 自动调整站位、射门并恢复。想自由行走可换成 `python scripts/play.py --task walk`。兼容的 NVIDIA GPU 可加 `--device cuda:0`。默认使用 CPU，首次运行需要编译 Warp 内核，运行速度可能低于实时。
+按空格开始。默认使用 CPU，首次运行需要编译 Warp 内核。有兼容的 NVIDIA GPU 时，可在试玩命令末尾加 `--device cuda:0`。
 
 | 操作 | 功能 |
 | --- | --- |
 | 空格 | 开始或暂停 |
-| WASD、鼠标拖动 | 相对镜头移动、转动镜头 |
-| E | 自动射门。金线是推荐区域，超出仍可发起射门 |
+| WASD、鼠标拖动 | 相对镜头行走或控制带球方向、转动镜头 |
+| Q | 自动靠球并进入带球 |
+| Shift + WASD | 带球加速 |
+| E | 自动调整站位、射门、恢复。金线是建议区域 |
+| R | 后空翻庆祝，需要本地参考动作 |
 | Tab、F | 切换鼠标捕获、镜头回正 |
 | Backspace、Esc | 重置场景、退出 |
 
-完整研究版另有 **Q** 自动靠球并带球、**Shift + WASD** 加速带球和 **R** 后空翻。仅安装本次发布包时，这些按键关闭。保留原有完整资源的用户仍可用 `--task soccer`。
+## 数据来源和权重
 
-## 自测与训练数据
+| 策略 | 已包含的模型 | 训练时使用的资源 | 试玩所需外部数据 |
+| --- | --- | --- | --- |
+| 行走 | PPO 第 1,300 轮 | 仿真速度指令 | 无 |
+| 带球及加速 | 普通带球第 750 轮、加速第 3,750 轮 | [DribbleAMP](https://github.com/ErykHalicki/DribbleAMP) 的 G1 第二阶段模型及走跑参考、[eNSD](https://github.com/LMD-datasets/Expert-NoviceSoccerDataset) 真人带球动作 | 无 |
+| 射门 | PPO + AMP 第 500 轮 | eNSD 真人射门动作 | 无 |
+| 后空翻 | SuperMimic 第 36,600 轮及配套解码参数 | [BONES-SEED](https://huggingface.co/datasets/bones-studio/seed) 动作库 | 一条 G1 后空翻 CSV |
+
+AMP 训练使用 1,086 个带球窗口和 197 对射门状态。试玩直接运行策略，不读取这些训练样本。SuperMimic 在每个控制周期读取未来参考动作，因此后空翻需要额外的动作文件。
+
+### 可选的后空翻
+
+符合[官方协议](https://bones.studio/info/seed-license)的用户请自行从 [BONES-SEED](https://huggingface.co/datasets/bones-studio/seed) 获取 `g1/csv/230531/flip_360_001__A415.csv`。将下面的示例路径替换为本机 CSV 路径。转换在本地完成，生成 348 帧、50 Hz 的参考动作。重新启动后按 R 使用。
 
 ```bash
-python scripts/evaluate.py --task walk
-python scripts/evaluate.py --task shoot
-python scripts/download_assets.py --training
-python scripts/train.py --task shoot --check
+python scripts/prepare_backflip.py --input /path/to/flip_360_001__A415.csv
+python scripts/play.py --task soccer
+```
+
+**使用范围**　这是作者的私有课程项目存档。数据来源说明不授予第三方模型或数据的再分发权。带球权重经过上游模型微调，尚未确认公开再分发许可。公开仓库或与他人共享前，还需核实 BONES-SEED 的使用资格以及权重和演示画面的发布条件。参见[资源清单](docs/assets.md)与[第三方声明](THIRD_PARTY_NOTICES.md)。
+
+## 验证与训练
+
+```bash
+python scripts/evaluate.py --task soccer
 python -m pytest -q
 ```
 
-前两条命令无需图形桌面。固定开局的结果保存在 `runs/evaluation/`，查看 `shoot.json` 中的 `shot_result` 判断是否进球。录制视频需有 OpenGL 环境，运行 `python scripts/record.py --task shoot`。
+固定开局的评估结果写入 `runs/evaluation/soccer.json`。查看 `shot_result` 判断是否进球，查看 `last_result` 判断最终动作结果。未安装参考动作时，评估以射门恢复结束。录制可用 `python scripts/record.py --task soccer`。
 
-`--training` 另外下载经 G1 重定向的 eNSD 数据，包含 1,086 个带球窗口和 197 对射门状态。`--check` 在 CPU 上检查射门网络和 AMP 数据，不更新模型。带球训练还缺方向初始化权重及走跑参考动作。行走用 PPO，带球、射门用 PPO + AMP，后空翻用 SuperMimic。详见[训练方法](docs/training.md)与[离线安装](docs/installation.md)。
+当前版本提供带球和射门的核心训练入口。复现实验还需自行准备[训练输入](docs/datasets.md)，行走和后空翻提供推理入口。详情见[训练说明](docs/training.md)。
 
 ## 特别说明
 

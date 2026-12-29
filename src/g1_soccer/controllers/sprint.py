@@ -24,7 +24,7 @@ class ShiftDrive:
         if (
             saved["schema"] != "g1-shift-actor-v1"
             or self.iteration != assets["sprint_actor"]["iteration"]
-            or self.config["base_sha256"] != assets["interactive_dribble"]["sha256"]
+            or self.config["base_sha256"] != assets["interactive_dribble"].get("source_sha256", assets["interactive_dribble"]["sha256"])
             or self.config["dt_s"] != bundle["control_dt"]
         ):
             raise ValueError("Incompatible Shift Actor and ordinary dribbler")

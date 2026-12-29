@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 REPO = "bin24cup/G1-Soccer"
-TAG = "v1.0.0"
+TAG = "v1.1.0"
 
 
 def fetch_release(name, temp):
@@ -112,25 +112,13 @@ def main():
         "--base-url", default=None, help="Trusted release asset URL prefix"
     )
     parser.add_argument(
-        "--training",
-        action="store_true",
-        help="Also install the processed eNSD references",
-    )
-    parser.add_argument(
         "--force", action="store_true", help="Replace locally modified assets"
     )
     a = parser.parse_args()
     release = json.loads((ROOT / "configs/release.json").read_text())
-    for name in ["play", "train"] if a.training else ["play"]:
-        info = release[name]
-        if a.directory and not (a.directory / info["name"]).is_file():
-            # Only a local, separately authorized archive can opt into legacy data.
-            old = json.loads((ROOT / f"configs/{name}_assets.json").read_text())
-            if (a.directory / old["name"]).is_file():
-                info = old
-        install(ROOT, info, a.directory, a.base_url or os.getenv("G1_ASSET_URL"), a.force)
-    print("Ready. Run python scripts/play.py --task shoot or --task walk.")
-
+    install(ROOT, release["play"], a.directory, a.base_url or os.getenv("G1_ASSET_URL"), a.force)
+    print("Ready. Run python scripts/play.py --task soccer")
+    print("Optional backflip reference: see docs/datasets.md.")
 
 
 if __name__ == "__main__":

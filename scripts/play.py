@@ -10,7 +10,7 @@ def main():
     p.add_argument(
         "--task",
         choices=["soccer", "walk", "dribble", "shoot", "motion"],
-        help="Default: soccer with all assets, otherwise shoot.",
+        help="Default: soccer with dribble and sprint installed, otherwise shoot.",
     )
     p.add_argument("--device", choices=["cpu", "cuda:0"], default="cpu")
     p.add_argument(

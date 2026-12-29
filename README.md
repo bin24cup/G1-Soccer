@@ -12,52 +12,65 @@ Training data includes [Motion Data by Bones Studio](https://bones.studio/). Use
 
 ## Play
 
-**[v1.0.0](https://github.com/bin24cup/G1-Soccer/releases/tag/v1.0.0) includes playable walking and shooting policies.** Dribbling, sprinting and celebrating require separately authorized files. See [asset list and permissions](docs/assets.md).
+**[Private v1.1.0](https://github.com/bin24cup/G1-Soccer/releases/tag/v1.1.0) includes all four policies without datasets.** Walk, dribble, sprint and shoot immediately after setup. The optional backflip in the video needs one local reference clip. The other controls remain available without it.
 
-Use Linux x86-64, Python 3.12, Git, [GitHub CLI](https://cli.github.com/) and [uv](https://docs.astral.sh/uv/). Interactive playback requires a graphical desktop. Your account needs read access to this private repository. Skip login if already authenticated. If you have the tagged source, start with the setup script in the project root.
+Use Linux x86-64, Python 3.12, Git, [GitHub CLI](https://cli.github.com/), [uv](https://docs.astral.sh/uv/) and a graphical desktop. Skip login if authenticated. If you have the tagged source, start with the setup script in the project root.
 
 ```bash
 gh auth login
-gh repo clone bin24cup/G1-Soccer -- --branch v1.0.0 --depth 1
+gh repo clone bin24cup/G1-Soccer -- --branch v1.1.0 --depth 1
 cd G1-Soccer
 bash scripts/setup.sh
 source .venv/bin/activate
 python scripts/download_assets.py
-python scripts/play.py --task shoot
+python scripts/play.py --task soccer
 ```
 
-Press **Space** to start and **E** to let G1 position itself, shoot and recover. For free walking run `python scripts/play.py --task walk`. Add `--device cuda:0` for a compatible NVIDIA GPU. CPU is the default and can run below real time. Warp compiles kernels on first use.
+Press Space to start. CPU is the default. Warp compiles kernels on first use. Add `--device cuda:0` on a compatible NVIDIA GPU.
 
 | Key | Action |
 | --- | --- |
 | Space | Start or pause |
-| WASD / mouse drag | Move relative to the camera / rotate the view |
-| E | Request a shot. The gold lines mark the recommended range. Shooting is also available outside it. |
+| WASD / mouse drag | Walk or direct the ball relative to the camera / rotate the view |
+| Q | Approach the ball and start dribbling |
+| Shift + WASD | Sprint while dribbling |
+| E | Position, shoot and recover. The gold lines mark the recommended range |
+| R | Celebrate with a backflip when the local reference is installed |
 | Tab / F | Toggle mouse capture / recenter camera |
 | Backspace / Esc | Reset scene / exit |
 
-The full research setup adds **Q** to approach and dribble, **Shift + WASD** to sprint with the ball and **R** to request a backflip. These controls are disabled with the release packs alone. Existing installations with the complete local assets can use `--task soccer`.
+## Models and data provenance
 
-## Evaluation and training data
+| Skill | Included models | Training resources | Additional data for playback |
+| --- | --- | --- | --- |
+| Walk | PPO at 1,300 | Simulated velocity commands | None |
+| Dribble and sprint | Dribble at 750 and sprint at 3,750 | [DribbleAMP](https://github.com/ErykHalicki/DribbleAMP) G1 stage 2 initialization, walk/run references and [eNSD](https://github.com/LMD-datasets/Expert-NoviceSoccerDataset) dribbles | None |
+| Shoot | PPO + AMP at 500 | eNSD shot clips | None |
+| Celebrate | SuperMimic at 36,600 with paired decoder parameters | [BONES-SEED](https://huggingface.co/datasets/bones-studio/seed) motion library | One G1 backflip CSV |
+
+AMP training used 1,086 dribble windows and 197 shot pairs. The actors run independently of those samples. SuperMimic reads future reference frames at every control step.
+
+### Optional backflip
+
+Eligible users can obtain `g1/csv/230531/flip_360_001__A415.csv` directly from [BONES-SEED](https://huggingface.co/datasets/bones-studio/seed) under its [license](https://bones.studio/info/seed-license). Replace the example path with your own file. The converter produces 348 frames at 50 Hz locally. Restart playback and press R.
 
 ```bash
-python scripts/evaluate.py --task walk
-python scripts/evaluate.py --task shoot
-python scripts/download_assets.py --training
-python scripts/train.py --task shoot --check
+python scripts/prepare_backflip.py --input /path/to/flip_360_001__A415.csv
+python scripts/play.py --task soccer
+```
+
+**Scope of use**　This is the author's private course archive. Attribution grants no additional redistribution rights. Public distribution of fine-tuned DribbleAMP policies remains unconfirmed. Verify eligibility and terms for the BONES-SEED results and rendered preview before making the repository public or sharing it. See [assets](docs/assets.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
+
+## Evaluation and training
+
+```bash
+python scripts/evaluate.py --task soccer
 python -m pytest -q
 ```
 
-The first two commands run without a display. Check `shot_result` in `runs/evaluation/shoot.json` for the fixed-start shot. With an OpenGL context, run `python scripts/record.py --task shoot` to record a video.
+For the fixed start, check `shot_result` and `last_result` in `runs/evaluation/soccer.json`. With no reference the scripted run ends after shot recovery. To record, run `python scripts/record.py --task soccer`.
 
-`--training` adds 1,086 dribble windows and 197 shot pairs retargeted from eNSD. The CPU preflight with `--check` builds a shot AMP batch without updating weights. Dribble training also requires a direction initializer and walk/run references. See [training](docs/training.md) and [offline installation](docs/installation.md).
-
-| Skill | Method | Research checkpoint | In v1.0.0 |
-| --- | --- | ---: | --- |
-| Walk | PPO velocity tracking | 1,300 | Yes |
-| Dribble | PPO + AMP, posture tuning and a separate Shift branch | 750 / 3,750 | No |
-| Shoot | PPO + least-squares AMP | 500 | Yes |
-| Celebrate | SuperMimic reference tracking | 36,600 | No |
+The core dribble and shoot training entry points require [external inputs](docs/datasets.md). Walk and celebration support inference in this release. See [training scope](docs/training.md).
 
 ## About this course project
 

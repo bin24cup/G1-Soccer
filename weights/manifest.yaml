@@ -8,10 +8,6 @@
       "sha256": "c015396c9c1340d41d35e0296b8140b14777ffd3931eea760d18521be3d50670",
       "iteration": 1300
     },
-    "dribble": {
-      "path": "weights/dribble/base.pt",
-      "sha256": "50f7a109838b45a545e763cb25717d0e34ad921c9f10e5164847388f6a2022ea"
-    },
     "motion": {
       "path": "weights/motion/motion.pt",
       "sha256": "2d123d85f44a19430e4055543acf8342c17b9b56adb1d6f22fa6eff5b8ef5cdd",
@@ -23,12 +19,15 @@
     },
     "celebration_clip": {
       "path": "data/processed/motion/backflip.npz",
-      "sha256": "651a003318954953be726f78e64c33f50a05c74a5c38e167d9dbbe9cb69d3246"
+      "sha256": "651a003318954953be726f78e64c33f50a05c74a5c38e167d9dbbe9cb69d3246",
+      "local_sha256": "854d2d70ea0221098e34c9c6b33b0cc6a088e8c46a282b4553a3835143112531",
+      "csv_sha256": "5a98747d9c0e4c1c9499509cda5fb1d0fec70b1f70f08c9e76acbb8cee543cd3"
     },
     "interactive_dribble": {
-      "path": "weights/dribble/dribble.pt",
-      "sha256": "5aecbb0cd94d70b0468e1de4246697715cb496cac9eebca0b4b952a70690896b",
-      "iteration": 750
+      "path": "weights/dribble/actor.pt",
+      "sha256": "d986bcc939c96d08de9f09e793c32149b634383922cdc56a06de5c480cd645cb",
+      "iteration": 750,
+      "source_sha256": "5aecbb0cd94d70b0468e1de4246697715cb496cac9eebca0b4b952a70690896b"
     },
     "interactive_shot": {
       "path": "weights/shoot/shoot.pt",

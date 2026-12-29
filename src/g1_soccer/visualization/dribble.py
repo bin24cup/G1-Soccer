@@ -164,7 +164,7 @@ def main():
     if args.smoke_steps:
         glfw.window_hint(glfw.VISIBLE, glfw.FALSE)
     title = (
-        "G1 SOCCER | Walk and shoot"
+        "G1 SOCCER | MuJoCo"
         if args.shot_checkpoint
         else f"G1 SOCCER | Dribble Playground {iteration}"
     )

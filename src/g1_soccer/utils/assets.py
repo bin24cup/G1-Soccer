@@ -8,22 +8,25 @@ from pathlib import Path
 import yaml
 
 
-DRIBBLE = {"dribble", "interactive_dribble"}
+DRIBBLE = {"interactive_dribble"}
 MOTION = {"motion", "velocity_contract", "celebration_clip"}
 
 
 def select_task(root, task):
     assets = load_bundle(root)["assets"].keys()
-    full = MOTION | DRIBBLE | {"sprint_actor"}
+    full = DRIBBLE | {"sprint_actor"}
     if task is None:
         task = "soccer" if full <= assets else "shoot"
     required = {"soccer": full, "motion": MOTION, "dribble": DRIBBLE}.get(task, set())
     if required - assets:
+        if required - assets == {"celebration_clip"}:
+            raise SystemExit("Run python scripts/prepare_backflip.py --input /path/to/flip_360_001__A415.csv")
         raise SystemExit(
-            f"{task} requires separately authorized assets: "
-            f"{', '.join(sorted(required - assets))}. "
-            "Use --task shoot or --task walk. See docs/assets.md."
+            f"Missing {task} assets: {', '.join(sorted(required - assets))}. "
+            "Run python scripts/download_assets.py. See docs/assets.md."
         )
+    if task == "soccer" and not MOTION <= assets:
+        print("Backflip unavailable. Walk, dribble, sprint and shoot are enabled. See docs/datasets.md.")
     return task
 
 
@@ -52,7 +55,10 @@ def load_bundle(root, bundle=None):
                 raise FileNotFoundError(f"Missing {target}. Run python scripts/download_assets.py")
             with target.open("rb") as f:
                 digest = hashlib.file_digest(f, "sha256").hexdigest()
-            if digest != item["sha256"]:
+            valid = {item["sha256"]}
+            if key == "celebration_clip" and "local_sha256" in item:
+                valid.add(item["local_sha256"])
+            if digest not in valid:
                 raise ValueError(f"Asset SHA256 mismatch: {key}")
     return data
 

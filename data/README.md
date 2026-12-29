@@ -1,3 +1,3 @@
 # Local data
 
-Run `python scripts/download_assets.py --directory .. --training` from the project root with the authorized packs. The installer creates `raw/dribbleamp/` and `processed/{dribble,shoot,motion}/`. Run `python scripts/prepare_data.py` to check the files and sample training batches. Generated data is ignored by Git. See [datasets](../docs/datasets.md).
+Walking, dribbling, Shift and shooting need only the policy bundle. For the optional backflip, follow the [CSV conversion instructions](../docs/datasets.md). Keep training inputs and reference motion files local.

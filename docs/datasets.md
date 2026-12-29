@@ -1,14 +1,28 @@
-# Motion data
+# External motion data
 
-| Source | Research input | Use |
-| --- | --- | --- |
-| [Expert–Novice Soccer Dataset](https://github.com/LMD-datasets/Expert-NoviceSoccerDataset) | 1,086 dribble windows | Motion style, 10 frames × 210 features, 50 Hz |
-| [DribbleAMP](https://github.com/ErykHalicki/DribbleAMP) | G1 walk and run clips | General locomotion prior |
-| Expert–Novice Soccer Dataset | 197 consecutive pairs from four shot clips | Shot style, two frames of 29 joint positions and 29 velocities |
-| [BONES-SEED](https://huggingface.co/datasets/bones-studio/seed) | One 348-frame backflip at 50 Hz | Reference for SuperMimic playback |
+The v1.1.0 downloader fetches weights only. Training samples and reference clips stay on the user's machine. Git ignores `data/raw/` and `data/processed/`.
 
-The human data revision is `f30d9f86fe822968d636662d9843f2d2cef9a62e`. The retargeting pipeline assumed 120 Hz for the source clips. This source rate remains unconfirmed. The processed reference windows do not include recorded ball trajectories or certify dynamically feasible performance. Ball motion comes from contact in the simulator.
+## Optional backflip for playback
 
-The dribble sampler draws half of each batch from retargeted players 5 and 6, weighting windows inversely by clip length. The rest comes equally from walking and running. The original screening manifests describe additional source splits. The release contains only the eNSD features and screening manifests listed under train in [release.json](../configs/release.json). Walk/run and backflip clips are excluded. It does not contain the full human dataset, a raw retargeting pipeline or the complete celebration training library.
+Eligible users obtain the original G1 file `g1/csv/230531/flip_360_001__A415.csv` directly from [BONES-SEED](https://huggingface.co/datasets/bones-studio/seed) under the [official terms](https://bones.studio/info/seed-license). Extract the G1 archive locally. In an activated environment run
 
-See [third-party notices](../THIRD_PARTY_NOTICES.md) for the distribution status.
+```bash
+python scripts/prepare_backflip.py --input /path/to/flip_360_001__A415.csv
+python scripts/evaluate.py --task motion
+```
+
+The script checks the input digest, converts 836 source frames at 120 Hz to 348 at 50 Hz via the pinned SuperMimic converter, removes the local path from metadata, and verifies the output before installing `data/processed/motion/backflip.npz`. Existing verified references are reused. A different file is never overwritten. Without this file the course ends after shot recovery and the R key is disabled.
+
+Training data includes [Motion Data by Bones Studio](https://bones.studio/). Use of the underlying dataset is subject to the [BONES Motion Capture Dataset License Agreement](https://bones.studio/info/seed-license).
+
+## Training only
+
+| Source | Historical use |
+| --- | --- |
+| [DribbleAMP](https://github.com/ErykHalicki/DribbleAMP) | G1 stage 2 initialization, plus walk and run motion priors. The project's intermediate direction checkpoint is also required for the interactive training stage. |
+| [Expert–Novice Soccer Dataset](https://github.com/LMD-datasets/Expert-NoviceSoccerDataset/tree/f30d9f86fe822968d636662d9843f2d2cef9a62e) | 1,086 ten-frame dribble windows at 210 features per frame and 197 consecutive shot pairs from four clips. See the [MIT notice](../licenses/eNSD-LICENSE.txt). |
+| BONES-SEED | The reference library used by the celebration policy contained 96 clips. Playback requires only the selected backflip. |
+
+The historical eNSD conversion assumed 120 Hz input, which remains unconfirmed, and generated 50 Hz features. These features do not contain measured ball trajectories. The ball moves through simulated contact. The dribble sampler combines selected windows from players 5 and 6 with walk/run references.
+
+Obtain source files under their respective terms. The [training input inventory](../configs/train_assets.json) lists the exact processed files used by the historical training checks. The name of the historical archive is retained for provenance. This version includes neither an automatic training dataset downloader nor a complete raw eNSD reproduction pipeline. `scripts/prepare_data.py` checks existing features and constructs batches. See [training scope](training.md).

@@ -11,14 +11,9 @@ Run from an extracted source directory or a Git checkout. The editable installat
 
 ## Install assets
 
-Sign into [GitHub CLI](https://cli.github.com/) with an account that can read the private repository. From the activated project environment run the first command for playback. The second adds processed eNSD features.
+Sign into [GitHub CLI](https://cli.github.com/) with the repository owner's account. From the activated environment run `python scripts/download_assets.py`. This fetches the six weight and interface files in [v1.1.0](https://github.com/bin24cup/G1-Soccer/releases/tag/v1.1.0). Supply the [optional local backflip clip](datasets.md) separately.
 
-```bash
-python scripts/download_assets.py
-python scripts/download_assets.py --training
-```
-
-For offline installation, download the ZIPs listed on [v1.0.0](https://github.com/bin24cup/G1-Soccer/releases/tag/v1.0.0) from an authorized browser. Keep them compressed and use `python scripts/download_assets.py --directory /path/to/packs --training`. Omit `--training` if you only downloaded the play ZIP. A trusted mirror can be selected with `--base-url` or `G1_ASSET_URL`. Unset that variable to use GitHub. Never put credentials in the URL.
+For offline installation keep the policy ZIP compressed and run `python scripts/download_assets.py --directory /path/to/packs`. Use only a trusted private mirror with `--base-url` or `G1_ASSET_URL`. Unset that variable to use GitHub. Never put credentials in a URL.
 
 The installer verifies the archive, member list and individual SHA-256 digests against [the release manifest](../configs/release.json). Existing matching files are reused offline. Back up changed files before using `--force`. See [asset scope](assets.md) for optional local policies.
 
