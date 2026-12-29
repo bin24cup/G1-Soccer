@@ -5,8 +5,6 @@ from pathlib import Path
 
 import torch
 
-from g1_soccer.utils.assets import load_bundle
-
 ROOT = Path(__file__).resolve().parents[3]
 
 
@@ -18,9 +16,7 @@ def prepare(task):
         initialize,
     )
     from g1_soccer.training.shoot.amp import ShotPrior
-    from g1_soccer.utils.assets import asset_path
 
-    load_bundle(ROOT)
     if task == "dribble":
         from g1_soccer.training.dribble import interactive_train  # noqa: F401
 
@@ -40,7 +36,9 @@ def prepare(task):
     elif task == "shoot":
         from g1_soccer.training.shoot.screened_train import Agent
 
-        cfg = json.loads(asset_path(ROOT, "interactive_shot_config").read_text())
+        cfg = json.loads(
+            (ROOT / "configs/training/shoot_ppo_amp_ensd.json").read_text()
+        )
         targets = g1_action_adapter().action_normalizer
         if targets.std.shape != (29,) or not (targets.std > 0).all():
             raise ValueError("Unexpected G1 joint ranges")

@@ -1,6 +1,6 @@
-# Private v1.1.0 model inventory
+# Private v1 model inventory
 
-[Release](https://github.com/bin24cup/G1-Soccer/releases/tag/v1.1.0) · [Checksums](../configs/release.json) · [Installation](installation.md)
+[Release](https://github.com/bin24cup/G1-Soccer/releases/tag/v1) · [Checksums](../configs/release.json) · [Installation](installation.md)
 
 The archive contains six model or interface files and the [eNSD notice](../licenses/eNSD-LICENSE.txt). It excludes motion data, raw upstream model files and optimizer snapshots.
 

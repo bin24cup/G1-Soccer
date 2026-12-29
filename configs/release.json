@@ -1,6 +1,6 @@
 {
   "play": {
-    "name": "g1-soccer-policies-v1.1.0.zip",
+    "name": "g1-soccer-policies-v1.zip",
     "files": {
       "weights/walk/walk.pt": "c015396c9c1340d41d35e0296b8140b14777ffd3931eea760d18521be3d50670",
       "weights/motion/motion.pt": "2d123d85f44a19430e4055543acf8342c17b9b56adb1d6f22fa6eff5b8ef5cdd",

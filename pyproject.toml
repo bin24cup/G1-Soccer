@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "g1-soccer"
-version = "1.0.0"
+version = "1"
 description = "Interactive Unitree G1 soccer simulation with walking, dribbling, shooting and motion tracking"
 requires-python = ">=3.12,<3.13"
 dependencies = [

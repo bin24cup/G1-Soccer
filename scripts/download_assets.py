@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 REPO = "bin24cup/G1-Soccer"
-TAG = "v1.1.0"
+TAG = "v1"
 
 
 def fetch_release(name, temp):

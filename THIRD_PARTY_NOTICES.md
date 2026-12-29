@@ -1,6 +1,6 @@
 # Third-party components and release status
 
-See the [v1.1.0 asset inventory](docs/assets.md) and [eNSD MIT notice](licenses/eNSD-LICENSE.txt). Original code and project weights have no new redistribution grant.
+See the [v1 asset inventory](docs/assets.md) and [eNSD MIT notice](licenses/eNSD-LICENSE.txt). Original code and project weights have no new redistribution grant.
 
 | Component | Source | Use |
 | --- | --- | --- |

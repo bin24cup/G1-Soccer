@@ -1,0 +1,48 @@
+{
+  "commit": "f30d9f86fe822968d636662d9843f2d2cef9a62e",
+  "dribble": {
+    "player5_s21": "04cf8cec2becdea3bcca89435bd0acab59135536d568959369bbb7740c1fc8fb",
+    "player5_s22": "4449a979713de1c87fb051fe885298d7aac80851f4fa40c0829527aa249a672a",
+    "player5_s23": "7eb3200d1a57ce0fbfac2c239eae952661d3f59d8f0d7e70ec59925aec2bf603",
+    "player5_s24": "370ec91be5486f1313d6fa84a0dce0037b774e8c68e8732e6bf20c1e2e8a1ecf",
+    "player5_s25": "7a172e6b29738a803f19eff77752ce9e9a0161a86fdc6d8d4c8516222fc34d21",
+    "player5_s26": "248b12014cf90c5ef056dcd96f6c1d57794d49a8ae2a4b841b652e8611fc4381",
+    "player5_s27": "11b3aea69d37b5c0685efaa266531d8d1016a05ade181631f9e67cbe42a51a0e",
+    "player5_s28": "9b1a2cdedc8bee7480daf3362873cda7105f1d15780a700e9c519f6964684402",
+    "player5_s29": "f1b2d6ffaf40afddb7fa5628a4f8f0a8ecd66e8198d4b27065d8a28cd1551ca8",
+    "player6_s21": "efce75ca8263a0932782c22125034d7e5ad2e82e48a1d53b6b3c3e4d65e30e82",
+    "player6_s22": "2dc2525ad47245c4c80e25edcb62ec9440a37493682d04a92ba5e73d4396a135",
+    "player6_s23": "ffb6f31680c6bdaa2c69f6412e71e0c1b84a06e2a12c59a7f66421aeafb0a539",
+    "player6_s25": "f2b433c74ac309177ce2513ede5f9bb64b6bb2935d46b935937618eb92c82d55",
+    "player6_s27": "89fbd942a405814ec1b0e691e0eba7986bb9cd288f9295a57f7f6d91df4c0cdb",
+    "player6_s29": "536889ee80924c2f7ccd9f8fdeaa4f8d2d767af67a9a5c499f2353c53982ccf5"
+  },
+  "shoot": {
+    "player5_s9": {
+      "sha256": "f1ff81024153a142881b536ac9059f94e9b7b32820e4d679522d95ef13de6b4d",
+      "peak_frame": 289
+    },
+    "player6_s12": {
+      "sha256": "1250ddfab67906d267753c4efa67cca0fd5fc36f83514eb5a0bcb45a803d5136",
+      "peak_frame": 177
+    },
+    "player7_s9": {
+      "sha256": "768d95b90aa434337bf877789ecee6e63d6e4546d6fd0a34d0cd3c5f56f49d0c",
+      "peak_frame": 244
+    },
+    "player8_s12": {
+      "sha256": "3f9c164c15d00e895ea7131914c6aa13ed529eacf375e6c30f1b8c897533a073",
+      "peak_frame": 216
+    }
+  },
+  "calibration": {
+    "player5_s25": "7a172e6b29738a803f19eff77752ce9e9a0161a86fdc6d8d4c8516222fc34d21",
+    "player5_s29": "f1b2d6ffaf40afddb7fa5628a4f8f0a8ecd66e8198d4b27065d8a28cd1551ca8",
+    "player6_s25": "f2b433c74ac309177ce2513ede5f9bb64b6bb2935d46b935937618eb92c82d55",
+    "player6_s29": "536889ee80924c2f7ccd9f8fdeaa4f8d2d767af67a9a5c499f2353c53982ccf5",
+    "player7_s25": "a7e0a19b0dba1c38cd5e5159854b64770fc94b245e9e795a49155e8ef113c117",
+    "player7_s29": "c38eb053dc62e24f8d5919e4223262091f09806f152cede010fa609e0d56905c",
+    "player8_s25": "360ae4f7085e175aae075871587d2aa8cb6f9a8955e793d748c0077df271a489",
+    "player8_s29": "588bb1a141f4ddad27e01b772b24348115cfc45942ed59fd7471a298124d21f7"
+  }
+}

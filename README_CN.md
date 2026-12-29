@@ -12,13 +12,13 @@ Training data includes [Motion Data by Bones Studio](https://bones.studio/). Use
 
 ## 启动
 
-**[v1.1.0 私有版](https://github.com/bin24cup/G1-Soccer/releases/tag/v1.1.0) 集中提供四项策略权重，不附数据集。** 安装后可以直接行走、带球、加速和射门。视频中的后空翻还需在本地准备一条参考动作。缺少这条动作时，其他功能照常运行。
+**[v1 私有版](https://github.com/bin24cup/G1-Soccer/releases/tag/v1) 集中提供四项策略权重，不附数据集。** 安装后可以直接行走、带球、加速和射门。视频中的后空翻还需在本地准备一条参考动作。缺少这条动作时，其他功能照常运行。
 
 需要 Linux x86-64、Python 3.12、Git、[GitHub CLI](https://cli.github.com/)、[uv](https://docs.astral.sh/uv/) 和图形桌面。已登录 GitHub CLI 可跳过第一行。已有对应源码可从项目根目录执行安装脚本。
 
 ```bash
 gh auth login
-gh repo clone bin24cup/G1-Soccer -- --branch v1.1.0 --depth 1
+gh repo clone bin24cup/G1-Soccer -- --branch v1 --depth 1
 cd G1-Soccer
 bash scripts/setup.sh
 source .venv/bin/activate
@@ -70,7 +70,17 @@ python -m pytest -q
 
 固定开局的评估结果写入 `runs/evaluation/soccer.json`。查看 `shot_result` 判断是否进球，查看 `last_result` 判断最终动作结果。未安装参考动作时，评估以射门恢复结束。录制可用 `python scripts/record.py --task soccer`。
 
-当前版本提供带球和射门的核心训练入口。复现实验还需自行准备[训练输入](docs/datasets.md)，行走和后空翻提供推理入口。详情见[训练说明](docs/training.md)。
+## 代码怎么读
+
+从 [试玩入口](scripts/play.py) 进入[交互界面](src/g1_soccer/visualization/dribble.py)，再看[控制器](src/g1_soccer/controllers/course.py)如何把按键交给不同策略。四个策略共享一套物理状态，控制周期为 20 毫秒。[中文代码导读](docs/code_guide_CN.md)按一次进攻的顺序解释策略衔接、训练方法和评估结果。
+
+[统一训练入口](scripts/train.py)支持四个任务。建议先用行走检查本地环境，无需下载模型和示范动作。
+
+```bash
+python scripts/train.py --task walk --check
+```
+
+带球和射门使用 PPO + AMP，可用[转换工具](scripts/prepare_ensd.py)从本地 eNSD 重建训练样本。带球还需要项目中间权重和走跑参考。后空翻用 SuperMimic 跟踪动作。详见[数据准备](docs/datasets.md)和[训练参数](docs/training.md)。权重包供推理使用，未包含完整续训状态、姿态微调和 Shift 分支的独立训练流程。
 
 ## 特别说明
 

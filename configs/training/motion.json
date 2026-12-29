@@ -1,0 +1,8 @@
+{
+  "seed": 42,
+  "future_frames": 10,
+  "anchor_obs": true,
+  "total_iterations": 320000,
+  "foundation": {"num_envs": 8192, "max_hours": 8.0},
+  "hard-skills": {"num_envs": 4096, "max_hours": 4.0}
+}

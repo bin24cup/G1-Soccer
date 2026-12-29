@@ -100,13 +100,13 @@ def test_github_download_and_offline_recheck(tmp_path, monkeypatch):
     archive = tmp_path / "fixture.zip"
     with zipfile.ZipFile(archive, "w") as z:
         z.writestr(path, content)
-    name = "g1-soccer-policies-v1.1.0.zip"
+    name = "g1-soccer-policies-v1.zip"
     manifest = dict(name=name, files={path: hashlib.sha256(content).hexdigest()},
                     sha256=packs.digest(archive))
     calls = []
 
     def run(args, **kwargs):
-        assert args[:8] == ["gh", "release", "download", "v1.1.0", "--repo",
+        assert args[:8] == ["gh", "release", "download", "v1", "--repo",
                              "bin24cup/G1-Soccer", "--pattern", name]
         assert args[8] == "--dir"
         calls.append(args)

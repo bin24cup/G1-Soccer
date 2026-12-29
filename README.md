@@ -12,13 +12,13 @@ Training data includes [Motion Data by Bones Studio](https://bones.studio/). Use
 
 ## Play
 
-**[Private v1.1.0](https://github.com/bin24cup/G1-Soccer/releases/tag/v1.1.0) includes all four policies without datasets.** Walk, dribble, sprint and shoot immediately after setup. The optional backflip in the video needs one local reference clip. The other controls remain available without it.
+**[Private v1](https://github.com/bin24cup/G1-Soccer/releases/tag/v1) includes all four policies without datasets.** Walk, dribble, sprint and shoot immediately after setup. The optional backflip in the video needs one local reference clip. The other controls remain available without it.
 
 Use Linux x86-64, Python 3.12, Git, [GitHub CLI](https://cli.github.com/), [uv](https://docs.astral.sh/uv/) and a graphical desktop. Skip login if authenticated. If you have the tagged source, start with the setup script in the project root.
 
 ```bash
 gh auth login
-gh repo clone bin24cup/G1-Soccer -- --branch v1.1.0 --depth 1
+gh repo clone bin24cup/G1-Soccer -- --branch v1 --depth 1
 cd G1-Soccer
 bash scripts/setup.sh
 source .venv/bin/activate
@@ -70,7 +70,17 @@ python -m pytest -q
 
 For the fixed start, check `shot_result` and `last_result` in `runs/evaluation/soccer.json`. With no reference the scripted run ends after shot recovery. To record, run `python scripts/record.py --task soccer`.
 
-The core dribble and shoot training entry points require [external inputs](docs/datasets.md). Walk and celebration support inference in this release. See [training scope](docs/training.md).
+## Code guide
+
+Start with [play.py](scripts/play.py), then follow [keyboard input](src/g1_soccer/visualization/dribble.py) into the [course controller](src/g1_soccer/controllers/course.py). All four skills share one physical state and run at 50 Hz. The [control guide](docs/architecture.md) explains how the controller switches skills during an attack.
+
+The [training CLI](scripts/train.py) covers all four tasks. Try walking first. Its CPU check needs no weights or demonstration data.
+
+```bash
+python scripts/train.py --task walk --check
+```
+
+Dribbling and shooting use PPO with AMP. [Rebuild the examples](scripts/prepare_ensd.py) from a local eNSD checkout. Dribbling also needs an intermediate project checkpoint and walk/run references. SuperMimic tracks the celebration motion. See [data preparation](docs/datasets.md) and [training settings](docs/training.md). The release includes inference weights. Full optimizer snapshots and the separate posture and Shift training runs are omitted.
 
 ## About this course project
 

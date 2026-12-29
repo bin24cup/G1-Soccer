@@ -1,6 +1,6 @@
 # External motion data
 
-The v1.1.0 downloader fetches weights only. Training samples and reference clips stay on the user's machine. Git ignores `data/raw/` and `data/processed/`.
+The v1 downloader fetches weights only. Training samples and reference clips stay on the user's machine. Git ignores `data/raw/` and `data/processed/`.
 
 ## Optional backflip for playback
 
@@ -25,4 +25,22 @@ Training data includes [Motion Data by Bones Studio](https://bones.studio/). Use
 
 The historical eNSD conversion assumed 120 Hz input, which remains unconfirmed, and generated 50 Hz features. These features do not contain measured ball trajectories. The ball moves through simulated contact. The dribble sampler combines selected windows from players 5 and 6 with walk/run references.
 
-Obtain source files under their respective terms. The [training input inventory](../configs/train_assets.json) lists the exact processed files used by the historical training checks. The name of the historical archive is retained for provenance. This version includes neither an automatic training dataset downloader nor a complete raw eNSD reproduction pipeline. `scripts/prepare_data.py` checks existing features and constructs batches. See [training scope](training.md).
+## Rebuild the AMP inputs locally
+
+Obtain the original files under their respective terms. From the G1 Soccer root, place the upstream checkout outside this repository. The two conversion commands are independent.
+
+```bash
+git clone https://github.com/LMD-datasets/Expert-NoviceSoccerDataset.git ../Expert-NoviceSoccerDataset
+git -C ../Expert-NoviceSoccerDataset checkout f30d9f86fe822968d636662d9843f2d2cef9a62e
+python scripts/prepare_ensd.py --task shoot --input ../Expert-NoviceSoccerDataset --workers 4
+python scripts/prepare_ensd.py --task dribble --input ../Expert-NoviceSoccerDataset --workers 4
+```
+
+The [source list](../configs/training/ensd_sources.json) pins clip hashes and shot peaks. The converter reads `MotionData/Player*/S*.txt`, calibrates each subject, solves for G1 joint motion, smooths and resamples the result, then checks the exact NPZ digest against the [training inventory](../configs/train_assets.json). It writes only training features and a compact local manifest. Move any existing output directory aside before rebuilding. The archive name in the inventory records historical provenance. It is not a release attachment.
+
+| Task | Files under the repository root |
+| --- | --- |
+| Shot | The converter writes `data/processed/shoot/ensd_direct_shot_amp50_v1/amp_pairs.npz` and its manifest. Run `python scripts/train.py --task shoot --check`. |
+| Dribble | The converter writes `data/processed/dribble/expert_novice_amp50_v1/train_windows.npz` and its manifest. The additional inputs below are required before the CPU check. |
+
+For dribble training, supply the exact authorized walk and run references at `data/raw/dribbleamp/g1_walk.pkl` and `data/raw/dribbleamp/g1_run.pkl`. The 246-input initializer `data/processed/dribble/direction_init.pt` is an intermediate project checkpoint. Neither the upstream model nor the 252-input playback export can replace it. These three inputs are excluded from v1, so the public data alone cannot reproduce this stage. See [training settings](training.md).
