@@ -11,14 +11,16 @@ Run from an extracted source directory or a Git checkout. The editable installat
 
 ## Install assets
 
-Place authorized ZIP files in a shared directory. Do not unzip them manually.
+Sign into [GitHub CLI](https://cli.github.com/) with an account that can read the private repository. From the activated project environment run the first command for playback. The second adds processed eNSD features.
 
 ```bash
-python scripts/download_assets.py --directory ..
-python scripts/download_assets.py --directory .. --training
+python scripts/download_assets.py
+python scripts/download_assets.py --training
 ```
 
-The first command is sufficient for all five playback modes. The second also installs `g1-train-v1.zip`. With a trusted hosted release, replace `--directory ..` with `--base-url "$G1_ASSET_URL"`. Point it at the directory containing the ZIP files. This candidate has no public download endpoint. The installer checks both the ZIP and its members against SHA-256 values in the source tree. Back up changed files before using `--force`.
+For offline installation, download the ZIPs listed on [v1.0.0](https://github.com/bin24cup/G1-Soccer/releases/tag/v1.0.0) from an authorized browser. Keep them compressed and use `python scripts/download_assets.py --directory /path/to/packs --training`. Omit `--training` if you only downloaded the play ZIP. A trusted mirror can be selected with `--base-url` or `G1_ASSET_URL`. Unset that variable to use GitHub. Never put credentials in the URL.
+
+The installer verifies the archive, member list and individual SHA-256 digests against [the release manifest](../configs/release.json). Existing matching files are reused offline. Back up changed files before using `--force`. See [asset scope](assets.md) for optional local policies.
 
 ## Diagnose
 
@@ -26,7 +28,7 @@ The first command is sufficient for all five playback modes. The second also ins
 python scripts/download_assets.py
 python -m pytest -q
 python scripts/evaluate.py --task walk --steps 100
-python scripts/play.py --task soccer --smoke-steps 12
+python scripts/play.py --task shoot --smoke-steps 12
 ```
 
 The first command rechecks existing assets. The tests require no external weights. The third command uses no viewer. The last opens a hidden GLFW context and exits after 12 control ticks. First use may take minutes while Warp compiles kernels. For the interactive viewer, unset any forced headless backend or launch with `MUJOCO_GL=glfw`. A CPU run can be slower than wall time.

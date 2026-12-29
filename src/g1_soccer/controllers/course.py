@@ -18,7 +18,7 @@ from g1_soccer.policies.walk.runtime import NativeWalker
 from g1_soccer.training.dribble import interactive_env
 from g1_soccer.training.shoot.environment import ShotEnv, goal_crossing
 from g1_soccer.training.shoot.screened_train import Agent
-from g1_soccer.utils.assets import asset_path
+from g1_soccer.utils.assets import MOTION, asset_path, load_bundle
 from g1_soccer.utils.state import state_numpy
 
 
@@ -175,13 +175,15 @@ class SoccerCourse:
                 half_width=self.layout.get("goal_half_width_m", 1.0),
                 max_height=self.layout.get("goal_height_m", 0.4),
             )
-            self.flip = Celebration(root, asset_path(root, "celebration_clip"), device)
-            self.flip_home = (
-                self.flip.lib.ref(torch.zeros(1, device=device, dtype=torch.long))
-                .joint_pos[0]
-                .cpu()
-                .numpy()
-            )
+            self.flip = None
+            if MOTION <= load_bundle(root)["assets"].keys():
+                self.flip = Celebration(root, asset_path(root, "celebration_clip"), device)
+                self.flip_home = (
+                    self.flip.lib.ref(torch.zeros(1, device=device, dtype=torch.long))
+                    .joint_pos[0]
+                    .cpu()
+                    .numpy()
+                )
             self.dt = env.step_dt
             self.reset_control()
         except Exception:
@@ -195,7 +197,11 @@ class SoccerCourse:
             self.sprint.reset()
         self.mode = "walk"
         self.env.course_flipping = False
-        self.status = "PPO walk | Q dribble | E shoot | R backflip"
+        self.status = "PPO walk | E shoot"
+        if self.actor is not None:
+            self.status += " | Q dribble"
+        if self.flip is not None:
+            self.status += " | R backflip"
         self.last_result = None
         self.return_mode = "walk"
         self.pending_flip = False
@@ -295,6 +301,8 @@ class SoccerCourse:
         self.status = "PPO aiming and setting shot stance"
 
     def request_dribble(self):
+        if self.actor is None:
+            return False
         if self.mode != "walk":
             return False
         self.detour = None
@@ -305,6 +313,8 @@ class SoccerCourse:
         return True
 
     def request_flip(self):
+        if self.flip is None:
+            return False
         if self.mode in ("flip_prep", "flip", "land"):
             return False
         if self.mode in ("shot_brake", "prepare", "shoot", "recover"):

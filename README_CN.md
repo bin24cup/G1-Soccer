@@ -6,43 +6,51 @@
 
 ![一次仿真进攻的四个片段](docs/media/play.webp)
 
-画面来自一次连续仿真的剪辑。当前使用仿真真值，还没有完成真机验证。
+视频展示研究版四策略的一次连续仿真，使用仿真真值，尚未完成真机验证。后空翻参考动作来自 Bones Studio。
+
+Training data includes [Motion Data by Bones Studio](https://bones.studio/). Use of the underlying dataset is subject to the [BONES Motion Capture Dataset License Agreement](https://huggingface.co/datasets/bones-studio/seed/blob/main/LICENSE.md).
 
 ## 启动
 
-使用 Linux x86-64、Git、[uv](https://docs.astral.sh/uv/) 和 Python 3.12。交互界面需要图形桌面。当前为本地候选版，尚未托管权重。请把单独取得的 `g1-play-v1.zip` 放在解压后的项目文件夹旁边，在项目根目录执行以下命令。
+**[v1.0.0](https://github.com/bin24cup/G1-Soccer/releases/tag/v1.0.0) 可直接试玩行走和射门，无需重新训练。** 带球、Shift 加速和后空翻需要另行授权的文件。详见[发布清单与许可](docs/assets.md)。
+
+使用 Linux x86-64、Python 3.12、Git、[GitHub CLI](https://cli.github.com/) 和 [uv](https://docs.astral.sh/uv/)。交互界面需要图形桌面。私有仓库只对有读取权限的账号开放。已登录 GitHub CLI 可以跳过第一行，已有对应版本源码可从项目根目录执行第四行起的命令。
 
 ```bash
+gh auth login
+gh repo clone bin24cup/G1-Soccer -- --branch v1.0.0 --depth 1
+cd G1-Soccer
 bash scripts/setup.sh
 source .venv/bin/activate
-python scripts/download_assets.py --directory ..
-python scripts/play.py --task soccer
+python scripts/download_assets.py
+python scripts/play.py --task shoot
 ```
 
-有兼容的 NVIDIA GPU 时，可在最后一条命令末尾加 `--device cuda:0`。默认 CPU 模式方便核验，可能达不到实时速度。首次运行需等待 Warp 编译物理内核。
+按空格开始，按 **E** 让 G1 自动调整站位、射门并恢复。想自由行走可换成 `python scripts/play.py --task walk`。兼容的 NVIDIA GPU 可加 `--device cuda:0`。默认使用 CPU，首次运行需要编译 Warp 内核，运行速度可能低于实时。
 
 | 操作 | 功能 |
 | --- | --- |
 | 空格 | 开始或暂停 |
-| WASD、鼠标拖动 | 相对镜头移动或调整带球方向、转动镜头 |
-| Q | 自动靠球并转入带球 |
-| Shift + WASD | 仅带球时加速 |
-| E | 自动调整站位、射门和恢复。金线是推荐区域，超出仍可发起射门 |
-| R | 请求后空翻，控制器检查落地区域 |
+| WASD、鼠标拖动 | 相对镜头移动、转动镜头 |
+| E | 自动射门。金线是推荐区域，超出仍可发起射门 |
 | Tab、F | 切换鼠标捕获、镜头回正 |
 | Backspace、Esc | 重置场景、退出 |
 
-## 自测和录制
+完整研究版另有 **Q** 自动靠球并带球、**Shift + WASD** 加速带球和 **R** 后空翻。仅安装本次发布包时，这些按键关闭。保留原有完整资源的用户仍可用 `--task soccer`。
+
+## 自测与训练数据
 
 ```bash
+python scripts/evaluate.py --task walk
+python scripts/evaluate.py --task shoot
+python scripts/download_assets.py --training
+python scripts/train.py --task shoot --check
 python -m pytest -q
-python scripts/evaluate.py --task soccer
-python scripts/record.py --task dribble --steps 250
 ```
 
-试玩、评估、录制共用五种场景选项。完整场景用 `soccer`，单项用 `walk`、`dribble`、`shoot`、`motion`。固定开局评估用程序代替键盘输入，实际运动由物理仿真和策略产生。评估报告写入 `runs/evaluation/`，视频写入 `runs/videos/`。是否进球、成功落地分别看报告中的 `shot_result` 和 `last_result`。
+前两条命令无需图形桌面。固定开局的结果保存在 `runs/evaluation/`，查看 `shoot.json` 中的 `shot_result` 判断是否进球。录制视频需有 OpenGL 环境，运行 `python scripts/record.py --task shoot`。
 
-行走用 PPO 跟踪速度，带球与射门分别使用 PPO 和 AMP，庆祝用 SuperMimic 跟踪参考动作。这里提供四项推理和带球、射门两个核心训练入口。完整训练范围、第三方资源与限制见[训练说明](docs/training.md)和[来源说明](THIRD_PARTY_NOTICES.md)。
+`--training` 另外下载经 G1 重定向的 eNSD 数据，包含 1,086 个带球窗口和 197 对射门状态。`--check` 在 CPU 上检查射门网络和 AMP 数据，不更新模型。带球训练还缺方向初始化权重及走跑参考动作。行走用 PPO，带球、射门用 PPO + AMP，后空翻用 SuperMimic。详见[训练方法](docs/training.md)与[离线安装](docs/installation.md)。
 
 ## 特别说明
 

@@ -1,0 +1,22 @@
+{
+  "play": {
+    "name": "g1-play-v1.0.0.zip",
+    "files": {
+      "weights/walk/walk.pt": "c015396c9c1340d41d35e0296b8140b14777ffd3931eea760d18521be3d50670",
+      "weights/shoot/shoot.pt": "4dadcb46b4b5748a024105c4d56a8160fa07b452f4bad774862d2eccb3410b46",
+      "licenses/eNSD-LICENSE.txt": "c4e859b7069e922290f457f0a50c7e0acd2e46b6b13a2ed67522b625b7d53de3"
+    },
+    "sha256": "8a2d8fec4bde49ff746c50be189b803dc4b0ff24c0920b8f96e13e8a19903ed1"
+  },
+  "train": {
+    "name": "g1-ensd-v1.0.0.zip",
+    "files": {
+      "data/processed/dribble/expert_novice_amp50_v1/manifest.json": "67913bda97710b5167a7b4cf3041a924a4eeff2beb8f68af87c07c3bf2050ca2",
+      "data/processed/dribble/expert_novice_amp50_v1/train_windows.npz": "dc1518ad8daf5c78ff9f949fa6de041d121acb0baa943be327816a8844c34ddc",
+      "data/processed/shoot/ensd_direct_shot_amp50_v1/manifest.json": "49d2539cafda66b01043103b9b606dd20bc57e1ca4b691d29b361384c1757a4c",
+      "data/processed/shoot/ensd_direct_shot_amp50_v1/amp_pairs.npz": "fdc4c4c99bb23fb2285067bb2b65f552130bf3d3d9b51d74984ff0bed2f33de2",
+      "licenses/eNSD-LICENSE.txt": "c4e859b7069e922290f457f0a50c7e0acd2e46b6b13a2ed67522b625b7d53de3"
+    },
+    "sha256": "f675f6941a569a27ef9afc53c212d2fbfe8f82cf2776eb72c3e525cde95bdd0a"
+  }
+}

@@ -5,13 +5,11 @@ The release includes two core PPO + AMP training paths. The selected interactive
 ## CPU preflight
 
 ```bash
-python scripts/download_assets.py --directory .. --training
-python scripts/prepare_data.py
-python scripts/train.py --task dribble --check
+python scripts/download_assets.py --training
 python scripts/train.py --task shoot --check
 ```
 
-The checks verify both manifests, load initialization files, construct networks, sample expert data and run discriminator forward passes. They perform no optimization. The release checks do not measure GPU training performance.
+The preflight verifies task files, constructs the actor and runs a discriminator forward pass without optimization. For dribbling, separately authorized [additional assets](assets.md) must be installed before using `python scripts/train.py --task dribble --check`. The same prerequisite applies to the dribble training command below.
 
 ## Train on a compatible CUDA device
 

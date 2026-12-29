@@ -74,3 +74,57 @@ def test_unlisted_zip_entry(tmp_path):
     )
     with pytest.raises(ValueError, match="Unexpected ZIP"):
         packs.install(tmp_path, manifest, tmp_path)
+
+
+def test_release_allowlist():
+    release = read("configs/release.json")
+    license_file = "licenses/eNSD-LICENSE.txt"
+    play = {"weights/walk/walk.pt", "weights/shoot/shoot.pt"}
+    train = {
+        "data/processed/dribble/expert_novice_amp50_v1/manifest.json",
+        "data/processed/dribble/expert_novice_amp50_v1/train_windows.npz",
+        "data/processed/shoot/ensd_direct_shot_amp50_v1/manifest.json",
+        "data/processed/shoot/ensd_direct_shot_amp50_v1/amp_pairs.npz",
+    }
+    assert set(release) == {"play", "train"}
+    for name, expected in [("play", play), ("train", train)]:
+        info = release[name]
+        assert info["name"].endswith(f"-{packs.TAG}.zip")
+        old = read(f"configs/{name}_assets.json")["files"]
+        assert info["files"] == {
+            **{key: old[key] for key in expected},
+            license_file: packs.digest(ROOT / license_file),
+        }
+
+
+def test_github_download_and_offline_recheck(tmp_path, monkeypatch):
+    content = b"example"
+    path = "weights/shoot/shoot.pt"
+    archive = tmp_path / "fixture.zip"
+    with zipfile.ZipFile(archive, "w") as z:
+        z.writestr(path, content)
+    name = "g1-play-v1.0.0.zip"
+    manifest = dict(name=name, files={path: hashlib.sha256(content).hexdigest()},
+                    sha256=packs.digest(archive))
+    calls = []
+
+    def run(args, **kwargs):
+        assert args[:8] == ["gh", "release", "download", "v1.0.0", "--repo",
+                             "bin24cup/G1-Soccer", "--pattern", name]
+        assert args[8] == "--dir"
+        calls.append(args)
+        (Path(args[9]) / name).write_bytes(archive.read_bytes())
+        return packs.subprocess.CompletedProcess(args, 0)
+
+    monkeypatch.setattr(packs.shutil, "which", lambda name: "/usr/bin/gh")
+    monkeypatch.setattr(packs.subprocess, "run", run)
+    packs.install(tmp_path, manifest)
+    packs.install(tmp_path, manifest)
+    assert (tmp_path / path).read_bytes() == content
+    assert len(calls) == 1
+
+
+def test_missing_cli_gives_offline_instructions(tmp_path, monkeypatch):
+    monkeypatch.setattr(packs.shutil, "which", lambda name: None)
+    with pytest.raises(FileNotFoundError, match="--directory"):
+        packs.fetch_release("test.zip", tmp_path)

@@ -10,7 +10,7 @@ def main():
     p.add_argument(
         "--task",
         choices=["soccer", "walk", "dribble", "shoot", "motion"],
-        default="soccer",
+        help="Default: soccer with all assets, otherwise shoot.",
     )
     p.add_argument("--device", choices=["cpu", "cuda:0"], default="cpu")
     p.add_argument(
@@ -24,7 +24,12 @@ def main():
     a = p.parse_args()
     os.environ.setdefault("MUJOCO_GL", "glfw")
     os.environ.setdefault("OMP_NUM_THREADS", "1")
+    from pathlib import Path
+
+    from g1_soccer.utils.assets import select_task
     from g1_soccer.visualization.dribble import main as play
+
+    a.task = select_task(Path(__file__).resolve().parents[1], a.task)
 
     task = {"soccer": "course", "shoot": "shot"}.get(a.task, a.task)
     sys.argv = [

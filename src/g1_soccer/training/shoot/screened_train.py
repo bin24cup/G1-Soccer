@@ -14,7 +14,7 @@ from torch import nn
 from torch.distributions import Normal
 from torch.utils.tensorboard import SummaryWriter
 
-from g1_soccer.policies.dribble.networks import load_ported_networks
+from g1_soccer.policies.dribble.networks import g1_action_adapter
 from g1_soccer.training.console_log import (
     format_iteration,
     format_validation,
@@ -24,7 +24,6 @@ from g1_soccer.training.console_log import (
 from g1_soccer.training.dribble.interactive_train import gae, restore_rng, rng_state
 from g1_soccer.training.shoot.amp import ShotPrior
 from g1_soccer.training.shoot.environment import COLLECTORS, ShotEnv
-from g1_soccer.utils.assets import asset_path
 
 ROOT = Path(__file__).resolve().parents[4]
 
@@ -210,9 +209,7 @@ def main():
     random.seed(c["seed"])
     torch.set_num_threads(8)
     shot_config = c if c.get("contact_curriculum") else None
-    base, _ = load_ported_networks(asset_path(ROOT, "dribble"), "cuda:0")
-    for m in vars(base).values():
-        m.requires_grad_(False)
+    base = g1_action_adapter("cuda:0")
     default_hidden = (512, 256, 128)
     agent = Agent(
         c.get("actor_hidden", default_hidden), c.get("critic_hidden", default_hidden)

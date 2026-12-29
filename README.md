@@ -6,50 +6,58 @@ Drive a simulated Unitree G1 through ten poles, shoot and celebrate. Four skills
 
 ![Walking, dribbling, shooting and celebrating in a single simulated attack](docs/media/play.webp)
 
-*Edited highlights from one simulated attack. All runtime policies use simulation state. Hardware deployment has not been evaluated.*
+Edited highlights from one simulated attack with all four research policies. The controller uses simulator state. Hardware deployment has not been tested. The backflip uses a Bones Studio reference.
+
+Training data includes [Motion Data by Bones Studio](https://bones.studio/). Use of the underlying dataset is subject to the [BONES Motion Capture Dataset License Agreement](https://huggingface.co/datasets/bones-studio/seed/blob/main/LICENSE.md).
 
 ## Play
 
-Use a Linux x86-64 machine with Git, [uv](https://docs.astral.sh/uv/), Python 3.12 and a graphical desktop. The source archive and policy assets are separate. Obtain **g1-play-v1.zip** from the maintainer and keep it beside the extracted project folder. This local candidate has no hosted asset URL yet.
+**[v1.0.0](https://github.com/bin24cup/G1-Soccer/releases/tag/v1.0.0) includes playable walking and shooting policies.** Dribbling, sprinting and celebrating require separately authorized files. See [asset list and permissions](docs/assets.md).
+
+Use Linux x86-64, Python 3.12, Git, [GitHub CLI](https://cli.github.com/) and [uv](https://docs.astral.sh/uv/). Interactive playback requires a graphical desktop. Your account needs read access to this private repository. Skip login if already authenticated. If you have the tagged source, start with the setup script in the project root.
 
 ```bash
+gh auth login
+gh repo clone bin24cup/G1-Soccer -- --branch v1.0.0 --depth 1
+cd G1-Soccer
 bash scripts/setup.sh
 source .venv/bin/activate
-python scripts/download_assets.py --directory ..
-python scripts/play.py --task soccer
+python scripts/download_assets.py
+python scripts/play.py --task shoot
 ```
 
-Press **Space** to start. Drag the mouse to turn the camera. Use **WASD** relative to the view. For interactive speed on a compatible NVIDIA GPU, add `--device cuda:0`. CPU playback can run below real time.
+Press **Space** to start and **E** to let G1 position itself, shoot and recover. For free walking run `python scripts/play.py --task walk`. Add `--device cuda:0` for a compatible NVIDIA GPU. CPU is the default and can run below real time. Warp compiles kernels on first use.
 
 | Key | Action |
 | --- | --- |
 | Space | Start or pause |
-| WASD / mouse drag | Move or direct the ball relative to the camera / rotate the view |
-| Q | Walk to the ball and start dribbling |
-| Shift + WASD | Accelerate while dribbling |
-| E | Request a shot with automatic positioning and recovery. The gold lines mark the recommended range. You can also shoot from outside it. |
-| R | Request a backflip when the landing area permits |
+| WASD / mouse drag | Move relative to the camera / rotate the view |
+| E | Request a shot. The gold lines mark the recommended range. Shooting is also available outside it. |
 | Tab / F | Toggle mouse capture / recenter camera |
 | Backspace / Esc | Reset scene / exit |
 
-## Reproduce a run
+The full research setup adds **Q** to approach and dribble, **Shift + WASD** to sprint with the ball and **R** to request a backflip. These controls are disabled with the release packs alone. Existing installations with the complete local assets can use `--task soccer`.
+
+## Evaluation and training data
 
 ```bash
+python scripts/evaluate.py --task walk
+python scripts/evaluate.py --task shoot
+python scripts/download_assets.py --training
+python scripts/train.py --task shoot --check
 python -m pytest -q
-python scripts/evaluate.py --task soccer
-python scripts/record.py --task dribble --steps 250
 ```
 
-Choose `walk`, `dribble`, `shoot`, `motion` or `soccer` for playback, evaluation and recording. Evaluation uses scripted inputs with live feedback and a fixed start. Check `shot_result` and `last_result` in `runs/evaluation/soccer.json`. A finite simulation alone does not imply a goal. Videos are written to `runs/videos/`.
+The first two commands run without a display. Check `shot_result` in `runs/evaluation/shoot.json` for the fixed-start shot. With an OpenGL context, run `python scripts/record.py --task shoot` to record a video.
 
-| Skill | Learning method | Selected checkpoint |
-| --- | --- | --- |
-| Walk | PPO velocity tracking | 1,300 |
-| Dribble | PPO + AMP, posture tuning and a separate Shift branch | 750 / 3,750 |
-| Shoot | PPO + least-squares AMP | 500 |
-| Celebrate | SuperMimic reference tracking | 36,600 |
+`--training` adds 1,086 dribble windows and 197 shot pairs retargeted from eNSD. The CPU preflight with `--check` builds a shot AMP batch without updating weights. Dribble training also requires a direction initializer and walk/run references. See [training](docs/training.md) and [offline installation](docs/installation.md).
 
-The optional training pack supports the two core PPO + AMP training entry points. The walking and celebration policies are provided for inference. See [scope and parameters](docs/training.md) and [third-party notices](THIRD_PARTY_NOTICES.md) before redistribution.
+| Skill | Method | Research checkpoint | In v1.0.0 |
+| --- | --- | ---: | --- |
+| Walk | PPO velocity tracking | 1,300 | Yes |
+| Dribble | PPO + AMP, posture tuning and a separate Shift branch | 750 / 3,750 | No |
+| Shoot | PPO + least-squares AMP | 500 | Yes |
+| Celebrate | SuperMimic reference tracking | 36,600 | No |
 
 ## About this course project
 

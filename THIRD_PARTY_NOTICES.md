@@ -1,6 +1,6 @@
 # Third-party components and release status
 
-This is a local release candidate. Before publishing, choose a license for the original code and review permissions for each asset separately. A checksum verifies file identity and conveys no rights.
+See the [v1.0.0 asset inventory](docs/assets.md) and [eNSD MIT notice](licenses/eNSD-LICENSE.txt). Original code and project weights have no new redistribution grant.
 
 | Component | Source | Use |
 | --- | --- | --- |
@@ -12,4 +12,4 @@ This is a local release candidate. Before publishing, choose a license for the o
 
 External code dependencies install separately. The G1 robot model remains in the MJLab package. No simulator, upstream Git tree or complete dataset is bundled in the source archive.
 
-The local play pack includes derived actors, normalization and decoder parameters, and the course clip `backflip__01__flip_360_001__A415`. The local training pack includes the direction initializer, two original G1 motion files and processed human motion data. Redistribution of these files has not been cleared. Verify the original motion collection, model provenance, dataset terms and any attribution requirements before publishing either ZIP. Review the simulation preview separately.
+Training data includes [Motion Data by Bones Studio](https://bones.studio/). Use of the underlying dataset is subject to the [BONES Motion Capture Dataset License Agreement](https://huggingface.co/datasets/bones-studio/seed/blob/main/LICENSE.md).

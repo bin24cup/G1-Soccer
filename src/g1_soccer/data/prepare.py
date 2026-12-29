@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[3]
 
 @torch.no_grad()
 def prepare(task):
-    from g1_soccer.policies.dribble.networks import load_ported_networks
+    from g1_soccer.policies.dribble.networks import g1_action_adapter
     from g1_soccer.training.dribble.interactive_networks import (
         ExpertSampler,
         initialize,
@@ -41,7 +41,9 @@ def prepare(task):
         from g1_soccer.training.shoot.screened_train import Agent
 
         cfg = json.loads(asset_path(ROOT, "interactive_shot_config").read_text())
-        load_ported_networks(asset_path(ROOT, "dribble"), "cpu")
+        targets = g1_action_adapter().action_normalizer
+        if targets.std.shape != (29,) or not (targets.std > 0).all():
+            raise ValueError("Unexpected G1 joint ranges")
         agent = Agent(cfg["actor_hidden"], cfg["critic_hidden"])
         prior = ShotPrior(ROOT / cfg["reference_pairs"])
         batch = prior.sample(8)

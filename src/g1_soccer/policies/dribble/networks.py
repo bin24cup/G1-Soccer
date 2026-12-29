@@ -44,6 +44,41 @@ class RunningNormalizer(nn.Module):
         self.count.copy_(total.to(self.count.dtype))
 
 
+@dataclass
+class JointTargets:
+    """Joint mapping only. No learned dribbling policy is attached."""
+
+    action_normalizer: RunningNormalizer
+    actor: None = None
+    observation_normalizer: None = None
+
+
+def g1_action_adapter(device="cpu"):
+    """Rebuild the original 29 joint scales from the pinned G1 model in radians."""
+    import xml.etree.ElementTree as ET
+    from pathlib import Path
+
+    from mjlab.asset_zoo.robots.unitree_g1 import g1_constants
+    from g1_soccer.envs.dribble import JOINT_NAMES
+
+    model = ET.parse(Path(g1_constants.__file__).parent / "xmls/g1.xml")
+    limits = []
+    for name in JOINT_NAMES:
+        joint = model.find(f".//joint[@name='{name}']")
+        if joint is None or "range" not in joint.attrib:
+            raise ValueError(f"Missing G1 joint limits for {name}")
+        limits.append([float(x) for x in joint.attrib["range"].split()])
+    lower, upper = torch.tensor(limits, dtype=torch.float32).T
+    center = (lower + upper) * 0.5
+    radius = torch.maximum(center - lower, upper - center) * 1.4
+    # Preserve the two rounding steps of the original float32 action bounds.
+    lo, hi = center - radius, center + radius
+    normalizer = RunningNormalizer(len(limits))
+    normalizer.mean.copy_((lo + hi) * 0.5)
+    normalizer.std.copy_((hi - lo) * 0.5)
+    return JointTargets(normalizer.to(device))
+
+
 class DribbleActor(nn.Module):
     def __init__(self, observation_dim: int = 246, action_dim: int = 29) -> None:
         super().__init__()

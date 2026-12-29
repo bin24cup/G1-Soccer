@@ -7,7 +7,6 @@ from pathlib import Path
 
 import torch
 
-from g1_soccer.utils.assets import asset_path
 
 
 def file_hash(path):
@@ -28,11 +27,10 @@ def park_ball(env, env_ids):
 
 def config(root, n, seed=42, play=False, baseline=False):
     from g1_soccer.envs.dribble import make_dribble_env_cfg
-    from g1_soccer.policies.dribble.networks import load_ported_networks
+    from g1_soccer.policies.dribble.networks import g1_action_adapter
     from g1_soccer.policies.shoot.rolling_contact import install_rolling_contact
 
-    root = Path(root)
-    amp, _ = load_ported_networks(asset_path(root, "dribble"), "cpu")
+    amp = g1_action_adapter()
     fixed = make_dribble_env_cfg(
         num_envs=n,
         seed=seed,

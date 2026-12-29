@@ -24,7 +24,7 @@ from mjlab.viewer.model_sync import (
 from g1_soccer.controllers.checkpoints import load_dribble
 from g1_soccer.policies.shoot.rolling_contact import verify_compiled_rolling
 from g1_soccer.training.dribble import direction_env, interactive_env
-from g1_soccer.utils.assets import asset_path, load_bundle
+from g1_soccer.utils.assets import DRIBBLE, asset_path, load_bundle
 from g1_soccer.visualization.frame_state import FrameState
 from g1_soccer.visualization.playback_clock import PlaybackClock
 
@@ -116,7 +116,8 @@ def main():
             parser.error(
                 "The presentation uses a fixed policy lineup. Remove the checkpoint overrides."
             )
-        args.checkpoint = asset_path(ROOT, "interactive_dribble")
+        if DRIBBLE <= load_bundle(ROOT)["assets"].keys():
+            args.checkpoint = asset_path(ROOT, "interactive_dribble")
         args.shot_checkpoint = asset_path(ROOT, "interactive_shot")
         args.shot_config = asset_path(ROOT, "interactive_shot_config")
         layout = json.loads(
@@ -137,13 +138,13 @@ def main():
     if args.device == "cpu":
         torch.set_num_threads(1)
     checkpoint = args.checkpoint
-    if checkpoint is None:
+    if checkpoint is None and not args.presentation:
         checkpoint = asset_path(ROOT, "interactive_dribble")
     net, interactive, iteration, stage, precision = load_dribble(
         ROOT, checkpoint, args.device
     )
     sprint = None
-    if args.presentation and "sprint_actor" in load_bundle(ROOT)["assets"]:
+    if args.presentation and checkpoint and "sprint_actor" in load_bundle(ROOT)["assets"]:
         from g1_soccer.controllers.sprint import ShiftDrive
 
         sprint = ShiftDrive(ROOT, args.device)
@@ -152,7 +153,8 @@ def main():
         parser.error("The slalom requires an interactive dribble checkpoint")
     task = interactive_env if interactive else direction_env
     print(
-        f"Frozen checkpoint: {checkpoint}\nIteration: {iteration}; optimizer updates: 0",
+        f"Frozen checkpoint: {checkpoint}\nIteration: {iteration}; optimizer updates: 0"
+        if checkpoint else "G1 walk + shoot | SPACE to start | WASD move | E shoot",
         flush=True,
     )
     if not glfw.init():
@@ -162,7 +164,7 @@ def main():
     if args.smoke_steps:
         glfw.window_hint(glfw.VISIBLE, glfw.FALSE)
     title = (
-        "G1 SOCCER | Slalom, Shot, Backflip"
+        "G1 SOCCER | Walk and shoot"
         if args.shot_checkpoint
         else f"G1 SOCCER | Dribble Playground {iteration}"
     )
@@ -288,10 +290,12 @@ def main():
         skill_keys = {}
         if course is not None:
             skill_keys = {
-                glfw.KEY_Q: ("dribble", course.request_dribble),
                 glfw.KEY_E: ("shot", course.request),
-                glfw.KEY_R: ("backflip", course.request_flip),
             }
+            if course.actor is not None:
+                skill_keys[glfw.KEY_Q] = ("dribble", course.request_dribble)
+            if course.flip is not None:
+                skill_keys[glfw.KEY_R] = ("backflip", course.request_flip)
 
         def capture_mouse(enabled):
             state["mouse_captured"] = enabled
@@ -801,7 +805,11 @@ def main():
                 else "W A S D    Screen-relative ball direction"
             )
             if course is not None:
-                controls = "WASD  Move    Q  Dribble    E  Shoot    R  Backflip"
+                controls = "WASD  Move    E  Shoot"
+                if course.actor is not None:
+                    controls += "    Q  Dribble"
+                if course.flip is not None:
+                    controls += "    R  Backflip"
                 if sprint is not None:
                     controls += "    SHIFT  Sprint"
             mujoco.mjr_overlay(

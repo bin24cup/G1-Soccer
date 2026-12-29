@@ -11,7 +11,7 @@ import torch
 from g1_soccer.controllers.checkpoints import load_dribble
 from g1_soccer.controllers.course import SoccerCourse
 from g1_soccer.controllers.sprint import ShiftDrive
-from g1_soccer.utils.assets import asset_path
+from g1_soccer.utils.assets import DRIBBLE, asset_path, load_bundle, select_task
 
 ROOT = Path(__file__).resolve().parents[3]
 DURATION = {"soccer": 2650, "walk": 200, "dribble": 260, "shoot": 570, "motion": 630}
@@ -133,9 +133,9 @@ def run(task, device, seed, steps, video=None):
         ).read_text()
     )
     layout.update(json.loads((ROOT / "configs/envs/starts.json").read_text())[task])
-    net, _, _, stage, precision = load_dribble(
-        ROOT, asset_path(ROOT, "interactive_dribble"), device
-    )
+    assets = load_bundle(ROOT)["assets"].keys()
+    checkpoint = asset_path(ROOT, "interactive_dribble") if DRIBBLE <= assets else None
+    net, _, _, stage, precision = load_dribble(ROOT, checkpoint, device)
     c = SoccerCourse(
         ROOT,
         net,
@@ -148,7 +148,7 @@ def run(task, device, seed, steps, video=None):
         asset_path(ROOT, "interactive_shot_config"),
         layout=layout,
         precision_control=precision,
-        sprint=ShiftDrive(ROOT, device),
+        sprint=ShiftDrive(ROOT, device) if checkpoint and "sprint_actor" in assets else None,
     )
     env = c.env
     recorder = None
@@ -214,12 +214,13 @@ def run(task, device, seed, steps, video=None):
 
 def main(record=False):
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--task", choices=list(DURATION), default="soccer")
+    parser.add_argument("--task", choices=list(DURATION))
     parser.add_argument("--seed", type=int, default=20261118)
     parser.add_argument("--steps", type=int)
     parser.add_argument("--device", choices=["cpu", "cuda:0"], default="cpu")
     parser.add_argument("--output", type=Path)
     a = parser.parse_args()
+    a.task = select_task(ROOT, a.task)
     if a.steps is not None and a.steps < 1:
         parser.error("steps must be positive")
     output = a.output or ROOT / "runs" / ("videos" if record else "evaluation") / (
