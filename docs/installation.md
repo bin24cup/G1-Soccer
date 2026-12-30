@@ -11,7 +11,7 @@ Run from an extracted source directory or a Git checkout. The editable installat
 
 ## Install assets
 
-Sign into [GitHub CLI](https://cli.github.com/) with your own account that has read access to this private repository. From the activated environment run `python scripts/download_assets.py`. This fetches the six weight and interface files in [v1](https://github.com/bin24cup/G1-Soccer/releases/tag/v1). Supply the [optional local backflip clip](datasets.md) separately.
+Use the main branch for anonymous downloads. From the activated environment run `python scripts/download_assets.py`. The original v1 source archive also supports anonymous downloads via `python scripts/download_assets.py --base-url https://github.com/bin24cup/G1-Soccer/releases/download/v1`. This fetches the six weight and interface files in [v1](https://github.com/bin24cup/G1-Soccer/releases/tag/v1). Supply the [optional local backflip clip](datasets.md) separately.
 
 For offline installation keep the policy ZIP compressed and run `python scripts/download_assets.py --directory /path/to/packs`. Use only a trusted private mirror with `--base-url` or `G1_ASSET_URL`. Unset that variable to use GitHub. Never put credentials in a URL.
 

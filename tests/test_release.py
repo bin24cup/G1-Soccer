@@ -1,6 +1,8 @@
 """Asset-free checks suitable for a public CI runner."""
 
 import hashlib
+import io
+import urllib.error
 import importlib.util
 import json
 import zipfile
@@ -113,6 +115,7 @@ def test_github_download_and_offline_recheck(tmp_path, monkeypatch):
         (Path(args[9]) / name).write_bytes(archive.read_bytes())
         return packs.subprocess.CompletedProcess(args, 0)
 
+    monkeypatch.setattr(packs.urllib.request, "urlopen", unavailable)
     monkeypatch.setattr(packs.shutil, "which", lambda name: "/usr/bin/gh")
     monkeypatch.setattr(packs.subprocess, "run", run)
     packs.install(tmp_path, manifest)
@@ -121,7 +124,23 @@ def test_github_download_and_offline_recheck(tmp_path, monkeypatch):
     assert len(calls) == 1
 
 
-def test_missing_cli_gives_offline_instructions(tmp_path, monkeypatch):
+def unavailable(url, timeout):
+    raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+
+
+def test_public_release_needs_no_credentials(tmp_path, monkeypatch):
+    def download(url, timeout):
+        assert url == "https://github.com/bin24cup/G1-Soccer/releases/download/v1/test.zip"
+        return io.BytesIO(b"public file")
+
+    monkeypatch.setattr(packs.urllib.request, "urlopen", download)
     monkeypatch.setattr(packs.shutil, "which", lambda name: None)
-    with pytest.raises(FileNotFoundError, match="--directory"):
+    archive = packs.fetch_release("test.zip", tmp_path)
+    assert archive.read_bytes() == b"public file"
+
+
+def test_missing_cli_gives_offline_instructions(tmp_path, monkeypatch):
+    monkeypatch.setattr(packs.urllib.request, "urlopen", unavailable)
+    monkeypatch.setattr(packs.shutil, "which", lambda name: None)
+    with pytest.raises(OSError, match="--directory"):
         packs.fetch_release("test.zip", tmp_path)

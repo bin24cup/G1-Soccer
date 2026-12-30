@@ -1,4 +1,4 @@
-# Private v1 model inventory
+# v1 model inventory
 
 [Release](https://github.com/bin24cup/G1-Soccer/releases/tag/v1) · [Checksums](../configs/release.json) · [Installation](installation.md)
 
@@ -17,8 +17,8 @@ The [runtime manifest](../weights/manifest.yaml) pins the inference files. The s
 
 ## Rights and access
 
-This release is for the owner's private archive. No license for public redistribution of the fine-tuned [DribbleAMP](https://github.com/ErykHalicki/DribbleAMP) actors has been verified. Removing the initialization checkpoint at runtime does not change the training lineage.
+No license for public redistribution of the fine-tuned [DribbleAMP](https://github.com/ErykHalicki/DribbleAMP) actors has been verified. Removing the initialization checkpoint at runtime does not change the training lineage.
 
-The [BONES terms](https://bones.studio/info/seed-license) distinguish trained results from the source data. Confirm eligibility, applicable terms for the model and rendered preview, non-extractability of underlying data, and attribution before sharing. The private setting alone does not establish eligibility. The reference is supplied locally by an eligible user. See [dataset instructions](datasets.md).
+The [BONES terms](https://bones.studio/info/seed-license) distinguish trained results from the source data. Confirm eligibility, applicable terms for the model and rendered preview, non-extractability of underlying data, and attribution before sharing. The reference is supplied locally by an eligible user. See [dataset instructions](datasets.md).
 
 Training data includes [Motion Data by Bones Studio](https://bones.studio/). Use of the underlying dataset is subject to the [BONES Motion Capture Dataset License Agreement](https://bones.studio/info/seed-license).

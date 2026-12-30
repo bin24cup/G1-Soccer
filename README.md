@@ -12,13 +12,12 @@ Training data includes [Motion Data by Bones Studio](https://bones.studio/). Use
 
 ## Play
 
-**[Private v1](https://github.com/bin24cup/G1-Soccer/releases/tag/v1) includes all four policies without datasets.** Walk, dribble, sprint and shoot immediately after setup. The optional backflip in the video needs one local reference clip. The other controls remain available without it.
+**[The v1 release](https://github.com/bin24cup/G1-Soccer/releases/tag/v1) includes all four policies without datasets.** Walk, dribble, sprint and shoot immediately after setup. The optional backflip in the video needs one local reference clip. The other controls remain available without it.
 
-Use Linux x86-64, Python 3.12, Git, [GitHub CLI](https://cli.github.com/), [uv](https://docs.astral.sh/uv/) and a graphical desktop. Skip login if authenticated. If you have the tagged source, start with the setup script in the project root.
+Use Linux x86-64, Python 3.12, Git, [uv](https://docs.astral.sh/uv/) and a graphical desktop. Clone the main branch without signing in to GitHub. If you already have the main branch source, start with the setup script in the project root.
 
 ```bash
-gh auth login
-gh repo clone bin24cup/G1-Soccer -- --branch v1 --depth 1
+git clone --depth 1 https://github.com/bin24cup/G1-Soccer.git
 cd G1-Soccer
 bash scripts/setup.sh
 source .venv/bin/activate
@@ -59,7 +58,7 @@ python scripts/prepare_backflip.py --input /path/to/flip_360_001__A415.csv
 python scripts/play.py --task soccer
 ```
 
-**Scope of use**　This is the author's private course archive. Attribution grants no additional redistribution rights. Public distribution of fine-tuned DribbleAMP policies remains unconfirmed. Verify eligibility and terms for the BONES-SEED results and rendered preview before making the repository public or sharing it. See [assets](docs/assets.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
+**Scope of use**　This is a course project. Attribution grants no additional redistribution rights. Public distribution of fine-tuned DribbleAMP policies remains unconfirmed. Verify eligibility and terms for the BONES-SEED results and rendered preview before redistribution. See [assets](docs/assets.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
 
 ## Evaluation and training
 

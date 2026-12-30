@@ -7,6 +7,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -19,11 +20,18 @@ TAG = "v1"
 
 
 def fetch_release(name, temp):
-    if not shutil.which("gh"):
-        raise FileNotFoundError(
-            "Install GitHub CLI and run 'gh auth login', or download the ZIP "
-            f"from https://github.com/{REPO}/releases/tag/{TAG} and use --directory."
-        )
+    url = f"https://github.com/{REPO}/releases/download/{TAG}/{name}"
+    archive = Path(temp) / name
+    try:
+        with urllib.request.urlopen(url, timeout=90) as src, archive.open("wb") as dest:
+            shutil.copyfileobj(src, dest)
+        return archive
+    except urllib.error.HTTPError as exc:
+        # Keep authenticated access for an owner testing a private release.
+        if exc.code not in (401, 403, 404) or not shutil.which("gh"):
+            raise OSError(
+                f"GitHub returned HTTP {exc.code}. Download {url} and use --directory."
+            ) from exc
     result = subprocess.run(
         ["gh", "release", "download", TAG, "--repo", REPO, "--pattern", name,
          "--dir", str(temp)],

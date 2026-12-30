@@ -12,13 +12,12 @@ Training data includes [Motion Data by Bones Studio](https://bones.studio/). Use
 
 ## 启动
 
-**[v1 私有版](https://github.com/bin24cup/G1-Soccer/releases/tag/v1) 集中提供四项策略权重，不附数据集。** 安装后可以直接行走、带球、加速和射门。视频中的后空翻还需在本地准备一条参考动作。缺少这条动作时，其他功能照常运行。
+**[v1 权重包](https://github.com/bin24cup/G1-Soccer/releases/tag/v1) 集中提供四项策略权重，不附数据集。** 安装后可以直接行走、带球、加速和射门。视频中的后空翻还需在本地准备一条参考动作。缺少这条动作时，其他功能照常运行。
 
-需要 Linux x86-64、Python 3.12、Git、[GitHub CLI](https://cli.github.com/)、[uv](https://docs.astral.sh/uv/) 和图形桌面。已登录 GitHub CLI 可跳过第一行。已有对应源码可从项目根目录执行安装脚本。
+需要 Linux x86-64、Python 3.12、Git、[uv](https://docs.astral.sh/uv/) 和图形桌面。从主分支安装，无需登录 GitHub。已下载主分支源码时，从项目根目录执行安装脚本即可。
 
 ```bash
-gh auth login
-gh repo clone bin24cup/G1-Soccer -- --branch v1 --depth 1
+git clone --depth 1 https://github.com/bin24cup/G1-Soccer.git
 cd G1-Soccer
 bash scripts/setup.sh
 source .venv/bin/activate
@@ -59,7 +58,7 @@ python scripts/prepare_backflip.py --input /path/to/flip_360_001__A415.csv
 python scripts/play.py --task soccer
 ```
 
-**使用范围**　这是作者的私有课程项目存档。数据来源说明不授予第三方模型或数据的再分发权。带球权重经过上游模型微调，尚未确认公开再分发许可。公开仓库或与他人共享前，还需核实 BONES-SEED 的使用资格以及权重和演示画面的发布条件。参见[资源清单](docs/assets.md)与[第三方声明](THIRD_PARTY_NOTICES.md)。
+**使用范围**　这是作者的课程项目。数据来源说明不授予第三方模型或数据的再分发权。带球权重经过上游模型微调，尚未确认公开再分发许可。再分发前，还需核实 BONES-SEED 的使用资格以及权重和演示画面的发布条件。参见[资源清单](docs/assets.md)与[第三方声明](THIRD_PARTY_NOTICES.md)。
 
 ## 验证与训练
 
